@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistemas de Archivos Distribuidos (DFS) · Presentación Interactiva</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Calibri, sans-serif;
+      background: #090f1d;
+      color: #f1f5f9;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Barra de navegación superior */
+    header {
+      background: linear-gradient(90deg, #142D55 0%, #1e3a6e 60%, #801828 100%);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid rgba(148, 163, 184, 0.25);
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .marca h1 {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.3px;
+    }
+    .marca p {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .nav-escenas {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-nav {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-nav:hover {
+      background: #1e293b;
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+    .btn-nav.activo {
+      background: #801828;
+      border-color: #fda4af;
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(244, 63, 94, 0.45);
+    }
+
+    /* Contenedor de escenas */
+    main {
+      flex: 1;
+      padding: 22px 28px;
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .escena {
+      display: none;
+      animation: aparecer 0.4s ease;
+    }
+    .escena.activa {
+      display: block;
+    }
+    @keyframes aparecer {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .encabezado-escena {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 18px;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .encabezado-escena h2 {
+      font-size: 22px;
+      color: #ffffff;
+    }
+    .etiqueta-bloque {
+      background: #1e3a8a;
+      color: #93c5fd;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    /* Grid y tarjetas visuales */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+    .panel {
+      background: #11192e;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .panel h3 {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #38bdf8;
+    }
+
+    /* Botones de acción dentro de paneles */
+    .fila-botones {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-accion {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-accion:hover { background: #334155; }
+    .btn-accion.seleccionado {
+      background: #0284c7;
+      border-color: #7dd3fc;
+      color: #ffffff;
+    }
+    .btn-verde {
+      background: #14532d;
+      border-color: #4ade80;
+      color: #dcfce7;
+    }
+    .btn-rojo {
+      background: #7f1d1d;
+      border-color: #f87171;
+      color: #fee2e2;
+    }
+
+    /* Tarjetas de conceptos clave */
+    .tarjeta-concepto {
+      background: #18233c;
+      border-left: 4px solid #38bdf8;
+      padding: 12px 14px;
+      border-radius: 8px;
+      transition: all 0.25s;
+    }
+    .tarjeta-concepto.resaltada {
+      background: #1e2f52;
+      border-left-color: #f43f5e;
+      box-shadow: 0 0 16px rgba(244, 63, 94, 0.25);
+    }
+    .tarjeta-concepto h4 {
+      font-size: 14.5px;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+    .tarjeta-concepto p {
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+
+    /* Sub-pestañas Bloque 3 */
+    .sub-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .sub-tab {
+      background: #162038;
+      border: 1px solid #29385c;
+      color: #94a3b8;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sub-tab.activo {
+      background: #1d4ed8;
+      border-color: #93c5fd;
+      color: #ffffff;
+    }
+    .contenido-subtab { display: none; }
+    .contenido-subtab.activo { display: block; }
+
+    /* Tablero de bloques de disco (3.4 Espacio Libre) */
+    .rejilla-disco {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .sector {
+      height: 44px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid #334155;
+      transition: all 0.3s ease;
+    }
+    .sector.libre {
+      background: #0f172a;
+      color: #64748b;
+      border-style: dashed;
+    }
+    .sector.ocupado-a {
+      background: #1e3a8a;
+      border-color: #60a5fa;
+      color: #dbeafe;
+    }
+    .sector.ocupado-b {
+      background: #701a75;
+      border-color: #e879f9;
+      color: #fae8ff;
+    }
+
+    /* Árbol de directorios (3.3) */
+    .item-arbol {
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: #16213a;
+      border: 1px solid #273659;
+      margin-bottom: 8px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13.5px;
+    }
+    .item-arbol:hover, .item-arbol.activo {
+      border-color: #38bdf8;
+      background: #1e2e52;
+    }
+
+    /* Simulador En Vivo (Escena 4) */
+    .flujo-en-vivo {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      gap: 12px;
+      align-items: center;
+      margin-top: 10px;
+    }
+    .caja-nodo {
+      background: #16213b;
+      border: 2px solid #38bdf8;
+      border-radius: 12px;
+      padding: 14px;
+      min-height: 195px;
+      transition: all 0.3s;
+    }
+    .caja-nodo.caido {
+      border-color: #ef4444;
+      background: rgba(127, 29, 29, 0.28);
+      opacity: 0.65;
+    }
+    .bloque-chip {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin: 4px 4px 0 0;
+    }
+    .chip-primario { background: #15803d; color: #dcfce7; border: 1px solid #4ade80; }
+    .chip-replica { background: #1d4ed8; color: #dbeafe; border: 1px solid #60a5fa; }
+
+    /* Pie con guía de teclado */
+    footer {
+      background: #0d1528;
+      border-top: 1px solid #1e293b;
+      padding: 8px 24px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #94a3b8;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    @media (max-width: 960px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .flujo-en-vivo { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="marca">
+      <h1>SISTEMAS DE ARCHIVOS DISTRIBUIDOS (DFS)</h1>
+      <p>Facultad de Ingeniería · Jorge Díaz</p>
+    </div>
+    <nav class="nav-escenas">
+      <button class="btn-nav activo" onclick="cambiarEscena(0)">1. Sistemas Distribuidos</button>
+      <button class="btn-nav" onclick="cambiarEscena(1)">2. Sistemas de Archivos (3.1–3.4)</button>
+      <button class="btn-nav" onclick="cambiarEscena(2)">3. Arquitectura DFD (Niveles 0–2)</button>
+      <button class="btn-nav" onclick="cambiarEscena(3)">4. Simulador DFS en Vivo</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ==================== ESCENA 1: BLOQUE 4 SISTEMAS DISTRIBUIDOS ==================== -->
+    <section class="escena activa" id="escena-0">
+      <div class="encabezado-escena">
+        <h2>1. Fundamentos de Sistemas Distribuidos</h2>
+        <span class="etiqueta-bloque">BLOQUE 4 · ARQUITECTURA BASE</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Comparativa Visual: Centralizado vs. Nuestro DFS Simétrico</h3>
+          <div class="fila-botones">
+            <button class="btn-accion seleccionado" onclick="mostrarArquitectura('dfs', this)">DFS Simétrico (2 Nodos)</button>
+            <button class="btn-accion" onclick="mostrarArquitectura('central', this)">Sistema Centralizado</button>
+            <button class="btn-accion btn-rojo" onclick="simularFallaEscena1()">⚡ Probar Fallo de Nodo</button>
+          </div>
+
+          <svg id="svg-escena1" viewBox="0 0 620 300" style="width:100%; background:#0b1222; border-radius:10px; border:1px solid #1e293b;">
+            <!-- Vista DFS -->
+            <g id="grupo-dfs">
+              <rect x="235" y="18" width="150" height="46" rx="10" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2" />
+              <text x="310" y="45" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">Vista Lógica Única</text>
+
+              <path d="M 270 64 L 155 135" stroke="#4ade80" stroke-width="2.2" stroke-dasharray="5 4" />
+              <path d="M 350 64 L 465 135" stroke="#4ade80" stroke-width="2.2" stroke-dasharray="5 4" />
+              <path id="enlace-nodos-1" d="M 235 195 L 385 195" stroke="#38bdf8" stroke-width="3" />
+              <text x="310" y="185" text-anchor="middle" fill="#7dd3fc" font-size="11" font-weight="600">Sockets TCP:9000 · Latidos 10s</text>
+
+              <circle r="5" fill="#4ade80">
+                <animateMotion dur="2s" repeatCount="indefinite" path="M 235 195 L 385 195 L 235 195" />
+              </circle>
+
+              <!-- Nodo 1 -->
+              <rect x="55" y="138" width="180" height="115" rx="12" fill="#16213b" stroke="#4ade80" stroke-width="2.5" />
+              <text x="145" y="165" text-anchor="middle" fill="#4ade80" font-size="14" font-weight="700">NOD-0001 (Activo)</text>
+              <text x="145" y="185" text-anchor="middle" fill="#cbd5e1" font-size="11.5">IP: 192.168.1.10 · NTFS</text>
+              <text x="145" y="206" text-anchor="middle" fill="#93c5fd" font-size="11">Bloques Primarios + Réplicas</text>
+              <text x="145" y="232" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">● EN LÍNEA</text>
+
+              <!-- Nodo 2 -->
+              <g id="caja-nodo2-esc1">
+                <rect id="rect-nodo2-esc1" x="385" y="138" width="180" height="115" rx="12" fill="#16213b" stroke="#4ade80" stroke-width="2.5" />
+                <text id="tit-nodo2-esc1" x="475" y="165" text-anchor="middle" fill="#4ade80" font-size="14" font-weight="700">NOD-0002 (Activo)</text>
+                <text x="475" y="185" text-anchor="middle" fill="#cbd5e1" font-size="11.5">IP: 192.168.1.11 · NTFS</text>
+                <text x="475" y="206" text-anchor="middle" fill="#93c5fd" font-size="11">Bloques Primarios + Réplicas</text>
+                <text id="est-nodo2-esc1" x="475" y="232" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">● EN LÍNEA</text>
+              </g>
+            </g>
+
+            <!-- Vista Centralizada (oculta al inicio) -->
+            <g id="grupo-central" style="display:none;">
+              <rect id="rect-central" x="210" y="45" width="200" height="90" rx="12" fill="#1e293b" stroke="#fbbf24" stroke-width="2.5" />
+              <text x="310" y="78" text-anchor="middle" fill="#fbbf24" font-size="14" font-weight="700">Servidor Único Central</text>
+              <text id="est-central" x="310" y="102" text-anchor="middle" fill="#e2e8f0" font-size="12">Punto Único de Falla</text>
+
+              <path d="M 140 225 L 260 135" stroke="#94a3b8" stroke-width="2" />
+              <path d="M 310 225 L 310 135" stroke="#94a3b8" stroke-width="2" />
+              <path d="M 480 225 L 360 135" stroke="#94a3b8" stroke-width="2" />
+
+              <rect x="85" y="225" width="110" height="42" rx="8" fill="#16213b" stroke="#475569" />
+              <text x="140" y="250" text-anchor="middle" fill="#cbd5e1" font-size="12">Cliente A</text>
+              <rect x="255" y="225" width="110" height="42" rx="8" fill="#16213b" stroke="#475569" />
+              <text x="310" y="250" text-anchor="middle" fill="#cbd5e1" font-size="12">Cliente B</text>
+              <rect x="425" y="225" width="110" height="42" rx="8" fill="#16213b" stroke="#475569" />
+              <text x="480" y="250" text-anchor="middle" fill="#cbd5e1" font-size="12">Cliente C</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="panel">
+          <h3>Propiedades Clave (Haz clic para resaltar)</h3>
+          <div class="tarjeta-concepto resaltada" onclick="resaltarTarjeta(this)">
+            <h4>1. Distribución de Archivos (No del SO completo)</h4>
+            <p>Cada máquina conserva su propio Sistema Operativo local (Windows 11 / NTFS); lo que se distribuye y sincroniza son los fragmentos de datos y su catálogo.</p>
+          </div>
+          <div class="tarjeta-concepto" onclick="resaltarTarjeta(this)">
+            <h4>2. Transparencia de Ubicación y Acceso</h4>
+            <p>El usuario consulta una sola carpeta unificada sin saber en cuál de los dos nodos físicos quedó guardado cada bloque.</p>
+          </div>
+          <div class="tarjeta-concepto" onclick="resaltarTarjeta(this)">
+            <h4>3. Tolerancia a Fallos y Alta Disponibilidad</h4>
+            <p>Si un nodo se desconecta, el nodo sobreviviente promueve sus réplicas locales a primarias y el servicio continúa sin interrupción.</p>
+          </div>
+          <div class="tarjeta-concepto" onclick="resaltarTarjeta(this)">
+            <h4>4. Desventajas / Retos Técnicos</h4>
+            <p>Mayor complejidad para mantener consistencia entre réplicas, latencia de red y necesidad de verificación de integridad (SHA-256).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ESCENA 2: BLOQUE 3 SISTEMAS DE ARCHIVOS ==================== -->
+    <section class="escena" id="escena-1">
+      <div class="encabezado-escena">
+        <h2>2. Teoría de Sistemas de Archivos Aplicada al DFS</h2>
+        <span class="etiqueta-bloque">BLOQUE 3 · PUNTOS 3.1 AL 3.4</span>
+      </div>
+
+      <div class="sub-tabs">
+        <button class="sub-tab activo" onclick="cambiarSubTab(0, this)">3.1 Conceptos y Tipos</button>
+        <button class="sub-tab" onclick="cambiarSubTab(1, this)">3.2 Organización y Métodos de Acceso</button>
+        <button class="sub-tab" onclick="cambiarSubTab(2, this)">3.3 Estructura de Directorios</button>
+        <button class="sub-tab" onclick="cambiarSubTab(3, this)">3.4 Administración de Espacio Libre</button>
+      </div>
+
+      <!-- 3.1 Conceptos y Tipos -->
+      <div class="contenido-subtab activo" id="subtab-0">
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Anatomía de un Archivo en el DFS</h3>
+            <svg viewBox="0 0 600 250" style="width:100%; background:#0b1222; border-radius:10px; border:1px solid #1e293b;">
+              <rect x="25" y="65" width="145" height="110" rx="10" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2" />
+              <text x="97" y="105" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">Archivo Lógico</text>
+              <text x="97" y="125" text-anchor="middle" fill="#93c5fd" font-size="11.5">tesis_final.pdf</text>
+              <text x="97" y="145" text-anchor="middle" fill="#cbd5e1" font-size="11">(2.4 MB · Binario)</text>
+
+              <path d="M 170 120 L 245 75" stroke="#38bdf8" stroke-width="2.2" />
+              <path d="M 170 120 L 245 165" stroke="#38bdf8" stroke-width="2.2" />
+
+              <rect x="245" y="38" width="160" height="68" rx="8" fill="#14532d" stroke="#4ade80" stroke-width="2" />
+              <text x="325" y="65" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">Fragmento F1 (1.2 MB)</text>
+              <text x="325" y="84" text-anchor="middle" fill="#86efac" font-size="10.5">SHA-256: 8f4a...91c2</text>
+
+              <rect x="245" y="132" width="160" height="68" rx="8" fill="#14532d" stroke="#4ade80" stroke-width="2" />
+              <text x="325" y="159" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">Fragmento F2 (1.2 MB)</text>
+              <text x="325" y="178" text-anchor="middle" fill="#86efac" font-size="10.5">SHA-256: 3b9e...04d7</text>
+
+              <path d="M 405 72 L 455 72" stroke="#fbbf24" stroke-width="2" />
+              <path d="M 405 166 L 455 166" stroke="#fbbf24" stroke-width="2" />
+
+              <rect x="455" y="38" width="120" height="68" rx="8" fill="#1e293b" stroke="#fbbf24" />
+              <text x="515" y="68" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="700">NOD-0001</text>
+              <text x="515" y="86" text-anchor="middle" fill="#cbd5e1" font-size="10.5">+ Réplica en N2</text>
+
+              <rect x="455" y="132" width="120" height="68" rx="8" fill="#1e293b" stroke="#fbbf24" />
+              <text x="515" y="162" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="700">NOD-0002</text>
+              <text x="515" y="180" text-anchor="middle" fill="#cbd5e1" font-size="10.5">+ Réplica en N1</text>
+            </svg>
+          </div>
+          <div class="panel">
+            <h3>Clasificación y Atributos</h3>
+            <div class="tarjeta-concepto">
+              <h4>Archivos Regulares (Texto y Binarios)</h4>
+              <p>Contienen la información del usuario (PDF, código, imágenes). El DFS los trata como flujos de bytes divididos en bloques de tamaño fijo.</p>
+            </div>
+            <div class="tarjeta-concepto">
+              <h4>Directorios y Metadatos</h4>
+              <p>Estructuras lógicas que almacenan nombre, tamaño, permisos, marca de tiempo, nodos destino y firma criptográfica SHA-256.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3.2 Organización y Métodos de Acceso -->
+      <div class="contenido-subtab" id="subtab-1">
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Simulador de Acceso: Secuencial vs. Directo (Indexado)</h3>
+            <div class="fila-botones">
+              <button class="btn-accion seleccionado" onclick="simularAcceso('indexado', this)">Acceso Indexado (Usado en nuestro DFS)</button>
+              <button class="btn-accion" onclick="simularAcceso('secuencial', this)">Acceso Secuencial Tradicional</button>
+            </div>
+            <div id="visual-acceso" style="background:#0b1222; padding:18px; border-radius:10px; border:1px solid #1e293b; min-height:175px;">
+              <p style="color:#4ade80; font-weight:700; margin-bottom:10px;">⚡ Acceso Directo mediante <code>mapa_fragmentos_archivo</code>:</p>
+              <p style="font-size:13.5px; color:#e2e8f0; line-height:1.55;">
+                Para leer el <b>Bloque 3</b>, el sistema consulta la tabla índice en memoria y salta directamente a la dirección física en <code>NOD-0001</code> sin descargar ni recorrer los bloques 1 y 2.
+              </p>
+              <div style="display:flex; gap:10px; margin-top:14px;">
+                <div style="padding:10px 16px; background:#1e293b; border-radius:8px; opacity:0.4;">Bloque 1 (Omitido)</div>
+                <div style="padding:10px 16px; background:#1e293b; border-radius:8px; opacity:0.4;">Bloque 2 (Omitido)</div>
+                <div style="padding:10px 16px; background:#15803d; border:2px solid #4ade80; border-radius:8px; font-weight:700;">Bloque 3 (Lectura Directa)</div>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>¿Por qué usamos Organización Indexada?</h3>
+            <div class="tarjeta-concepto">
+              <h4>Acceso Secuencial</h4>
+              <p>Lee los registros en orden estricto desde el inicio. Es lento en red porque obliga a transferir fragmentos innecesarios.</p>
+            </div>
+            <div class="tarjeta-concepto resaltada">
+              <h4>Acceso Directo / Indexado</h4>
+              <p>Cada archivo tiene un mapa de descriptores que apunta al nodo exacto de cada bloque, permitiendo lecturas paralelas y recuperación rápida.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3.3 Estructura de Directorios -->
+      <div class="contenido-subtab" id="subtab-2">
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Árbol Jerárquico de Directorios (Haz clic en un archivo)</h3>
+            <div class="item-arbol activo" onclick="seleccionarRuta('/dfs_raiz/documentos/proyecto_dfs.pdf', 'F1 → NOD-0001 | F2 → NOD-0002', '4.8 MB', this)">
+              <span>📁 /dfs_raiz/documentos/<b>proyecto_dfs.pdf</b></span>
+              <span style="color:#38bdf8; font-size:12px;">Ver ubicación →</span>
+            </div>
+            <div class="item-arbol" onclick="seleccionarRuta('/dfs_raiz/respaldos/base_usuarios.db', 'F1 → NOD-0002 | F2 → NOD-0001', '12.1 MB', this)">
+              <span>📁 /dfs_raiz/respaldos/<b>base_usuarios.db</b></span>
+              <span style="color:#38bdf8; font-size:12px;">Ver ubicación →</span>
+            </div>
+            <div class="item-arbol" onclick="seleccionarRuta('/dfs_raiz/logs/auditoria_2026.log', 'F1 → NOD-0001 (Réplica N2)', '640 KB', this)">
+              <span>📁 /dfs_raiz/logs/<b>auditoria_2026.log</b></span>
+              <span style="color:#38bdf8; font-size:12px;">Ver ubicación →</span>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Resolución Lógica a Física</h3>
+            <div class="tarjeta-concepto resaltada" id="detalle-ruta">
+              <h4>Ruta Lógica: /dfs_raiz/documentos/proyecto_dfs.pdf</h4>
+              <p><b>Distribución Física:</b> F1 → NOD-0001 | F2 → NOD-0002<br/><b>Tamaño Total:</b> 4.8 MB · <b>Estado:</b> Sincronizado</p>
+            </div>
+            <div class="tarjeta-concepto">
+              <h4>Espacio de Nombres Global</h4>
+              <p>La jerarquía de carpetas es idéntica desde cualquier nodo; el catálogo traduce nombres legibles por humanos a identificadores internos de bloque.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3.4 Administración del Espacio Libre -->
+      <div class="contenido-subtab" id="subtab-3">
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Mapa de Bloques en Disco (Bitmaps / Tabla de Asignación)</h3>
+            <div class="fila-botones">
+              <button class="btn-accion btn-verde" onclick="asignarBloques()">+ Guardar Archivo (3 Bloques)</button>
+              <button class="btn-accion btn-rojo" onclick="liberarBloques()">- Borrar Último Archivo</button>
+            </div>
+            <div class="rejilla-disco" id="rejilla-disco"></div>
+          </div>
+          <div class="panel">
+            <h3>¿Cómo gestiona el espacio el DFS?</h3>
+            <div class="tarjeta-concepto">
+              <h4>Mapa de Bits (Bitmap) Local</h4>
+              <p>Cada nodo lleva el registro de qué sectores de su volumen NTFS están libres (0) u ocupados (1).</p>
+            </div>
+            <div class="tarjeta-concepto resaltada">
+              <h4>Balanceo por Espacio Disponible</h4>
+              <p>El Subproceso 2.3 reporta los GB libres de cada nodo en <code>Metadatos_Nodo</code> para decidir qué nodo recibe los nuevos bloques primarios.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ESCENA 3: ARQUITECTURA DFD MULTINIVEL ==================== -->
+    <section class="escena" id="escena-2">
+      <div class="encabezado-escena">
+        <h2>3. Diseño DFD del Sistema de Archivos Distribuido</h2>
+        <span class="etiqueta-bloque">DESCOMPOSICIÓN TOP-DOWN · NIVELES 0, 1 Y 2</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Explora los Niveles del Diagrama de Flujo de Datos</h3>
+          <div class="fila-botones">
+            <button class="btn-accion seleccionado" onclick="cambiarNivelDFD(0, this)">Nivel 0 · Contexto</button>
+            <button class="btn-accion" onclick="cambiarNivelDFD(1, this)">Nivel 1 · Procesos Generales</button>
+            <button class="btn-accion" onclick="cambiarNivelDFD(2, this)">Nivel 2 · Subprocesos (2.1–2.4)</button>
+          </div>
+
+          <svg id="svg-dfd-niveles" viewBox="0 0 640 310" style="width:100%; background:#0b1222; border-radius:10px; border:1px solid #1e293b;">
+            <!-- Nivel 0 -->
+            <g id="capa-dfd-0">
+              <rect x="25" y="115" width="120" height="70" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+              <text x="85" y="155" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">Usuario Final</text>
+
+              <ellipse cx="320" cy="150" rx="115" ry="72" fill="#4c1d2e" stroke="#f43f5e" stroke-width="2.5" />
+              <text x="320" y="142" text-anchor="middle" fill="#fda4af" font-size="13" font-weight="800">PROCESO 0</text>
+              <text x="320" y="162" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">Sistema de Archivos</text>
+              <text x="320" y="179" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">Distribuido (DFS)</text>
+
+              <rect x="495" y="115" width="120" height="70" rx="8" fill="#1e293b" stroke="#c084fc" stroke-width="2" />
+              <text x="555" y="155" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">Administrador</text>
+
+              <path d="M 145 135 L 205 135" stroke="#4ade80" stroke-width="2" />
+              <path d="M 205 165 L 145 165" stroke="#38bdf8" stroke-width="2" />
+              <path d="M 495 135 L 435 135" stroke="#c084fc" stroke-width="2" />
+              <path d="M 435 165 L 495 165" stroke="#4ade80" stroke-width="2" />
+            </g>
+
+            <!-- Nivel 1 -->
+            <g id="capa-dfd-1" style="display:none;">
+              <ellipse cx="145" cy="95" rx="85" ry="48" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2" />
+              <text x="145" y="92" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">1.0 Gestión de</text>
+              <text x="145" y="108" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">Sesión y Usuario</text>
+
+              <ellipse cx="345" cy="95" rx="95" ry="48" fill="#4c1d2e" stroke="#f43f5e" stroke-width="2.5" />
+              <text x="345" y="92" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">2.0 Núcleo Distribuido</text>
+              <text x="345" y="108" text-anchor="middle" fill="#fda4af" font-size="11">(Archivos, Réplicas, Salud)</text>
+
+              <ellipse cx="525" cy="95" rx="85" ry="48" fill="#3b0764" stroke="#c084fc" stroke-width="2" />
+              <text x="525" y="92" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">3.0 Control y</text>
+              <text x="525" y="108" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">Administración</text>
+
+              <path d="M 120 245 L 520 245 L 520 280 L 120 280 Z" fill="#0f172a" stroke="#64748b" stroke-width="2" />
+              <text x="320" y="267" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700">Almacén de Datos Lógico Distribuido</text>
+
+              <path d="M 230 95 L 250 95" stroke="#4ade80" stroke-width="2" />
+              <path d="M 440 95 L 440 95" stroke="#c084fc" stroke-width="2" />
+              <path d="M 345 143 L 345 245" stroke="#38bdf8" stroke-width="2" />
+            </g>
+
+            <!-- Nivel 2 -->
+            <g id="capa-dfd-2" style="display:none;">
+              <ellipse cx="130" cy="80" rx="82" ry="42" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2" />
+              <text x="130" y="78" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">2.1 Fragmentación</text>
+              <text x="130" y="94" text-anchor="middle" fill="#93c5fd" font-size="10.5">y Lectura/Escritura</text>
+
+              <ellipse cx="330" cy="80" rx="82" ry="42" fill="#78350f" stroke="#fbbf24" stroke-width="2" />
+              <text x="330" y="78" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">2.2 Replicación</text>
+              <text x="330" y="94" text-anchor="middle" fill="#fde68a" font-size="10.5">y Migración</text>
+
+              <ellipse cx="520" cy="80" rx="85" ry="42" fill="#4c1d2e" stroke="#f43f5e" stroke-width="2.5" />
+              <text x="520" y="78" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">2.3 Monitoreo Salud</text>
+              <text x="520" y="94" text-anchor="middle" fill="#fda4af" font-size="10.5">y Tolerancia a Fallos</text>
+
+              <ellipse cx="330" cy="185" rx="95" ry="38" fill="#0f766e" stroke="#2dd4bf" stroke-width="2" />
+              <text x="330" y="183" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">2.4 Comunicación Red</text>
+              <text x="330" y="198" text-anchor="middle" fill="#99f6e4" font-size="10.5">(Sockets TCP:9000 · Latidos)</text>
+
+              <path d="M 110 255 L 530 255 L 530 288 L 110 288 Z" fill="#0f172a" stroke="#64748b" stroke-width="2" />
+              <text x="320" y="276" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">Catálogo: Metadatos_Nodo · mapa_fragmentos · Registro_Inmutable</text>
+
+              <path d="M 212 80 L 248 80" stroke="#4ade80" stroke-width="2" />
+              <path d="M 412 80 L 435 80" stroke="#fbbf24" stroke-width="2" />
+              <path d="M 485 118 L 395 155" stroke="#f43f5e" stroke-width="2" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="panel" id="panel-explicacion-dfd">
+          <h3>Explicación del Nivel Seleccionado</h3>
+          <div class="tarjeta-concepto resaltada">
+            <h4>Nivel 0: Diagrama de Contexto</h4>
+            <p>Muestra al DFS como una caja negra única que recibe peticiones del <b>Usuario Final</b> (subir, descargar, listar) y órdenes del <b>Administrador</b> (mantenimiento, métricas), devolviendo respuestas y estados.</p>
+          </div>
+          <div class="tarjeta-concepto">
+            <h4>Regla de Conservación de Flujos</h4>
+            <p>Todo dato que entra al sistema desde una entidad externa se procesa y deja registro en el Almacén Lógico Distribuido sin perder consistencia entre niveles.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ESCENA 4: SIMULADOR EN VIVO ==================== -->
+    <section class="escena" id="escena-3">
+      <div class="encabezado-escena">
+        <h2>4. Simulación en Vivo: Ciclo de Vida de un Archivo en el DFS</h2>
+        <span class="etiqueta-bloque">OPERACIÓN REAL ENTRE NOD-0001 Y NOD-0002</span>
+      </div>
+
+      <div class="panel">
+        <div class="fila-botones">
+          <button class="btn-accion btn-verde" onclick="simularSubida()">1. Subir "reporte.pdf" (Fragmentar + SHA-256)</button>
+          <button class="btn-accion btn-rojo" onclick="simularCaidaVivo()">2. Simular Caída de NOD-0002</button>
+          <button class="btn-accion" onclick="simularRecuperacionVivo()">3. Reconectar NOD-0002 y Resincronizar</button>
+        </div>
+
+        <div class="flujo-en-vivo">
+          <div class="caja-nodo" id="vivo-nodo1">
+            <h4 style="color:#4ade80; margin-bottom:6px;">🖥️ NOD-0001 (192.168.1.10)</h4>
+            <p style="font-size:12px; color:#94a3b8; margin-bottom:10px;">Estado: <b id="estado-n1" style="color:#4ade80;">EN LÍNEA</b></p>
+            <div id="bloques-n1"><span style="font-size:12px; color:#64748b;">Esperando archivo...</span></div>
+          </div>
+
+          <div style="text-align:center; font-size:12px; color:#38bdf8; font-weight:700;">
+            ⇄<br/>TCP:9000<br/>SHA-256
+          </div>
+
+          <div class="caja-nodo" style="border-color:#c084fc;">
+            <h4 style="color:#c084fc; margin-bottom:6px;">🗄️ Catálogo & Bitácora</h4>
+            <p style="font-size:12px; color:#cbd5e1; line-height:1.45;" id="log-vivo">
+              Sistema listo. Presiona <b>"1. Subir reporte.pdf"</b> para observar la fragmentación y replicación automática.
+            </p>
+          </div>
+
+          <div style="text-align:center; font-size:12px; color:#38bdf8; font-weight:700;">
+            ⇄<br/>Latidos<br/>10 seg
+          </div>
+
+          <div class="caja-nodo" id="vivo-nodo2">
+            <h4 style="color:#4ade80; margin-bottom:6px;" id="titulo-n2">🖥️ NOD-0002 (192.168.1.11)</h4>
+            <p style="font-size:12px; color:#94a3b8; margin-bottom:10px;">Estado: <b id="estado-n2" style="color:#4ade80;">EN LÍNEA</b></p>
+            <div id="bloques-n2"><span style="font-size:12px; color:#64748b;">Esperando archivo...</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>💡 Usa las flechas del teclado <b>←</b> y <b>→</b> o los botones superiores para navegar entre secciones</span>
+    <span>Proyecto DFS · Sistemas Operativos</span>
+  </footer>
+
+  <script>
+    let escenaActual = 0;
+    const totalEscenas = 4;
+
+    function cambiarEscena(indice) {
+      escenaActual = indice;
+      document.querySelectorAll('.escena').forEach((el, i) => {
+        el.classList.toggle('activa', i === indice);
+      });
+      document.querySelectorAll('.btn-nav').forEach((btn, i) => {
+        btn.classList.toggle('activo', i === indice);
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') cambiarEscena((escenaActual + 1) % totalEscenas);
+      if (e.key === 'ArrowLeft') cambiarEscena((escenaActual - 1 + totalEscenas) % totalEscenas);
+    });
+
+    /* Escena 1: Arquitecturas y falla */
+    let falloEsc1 = false;
+    function mostrarArquitectura(tipo, btn) {
+      document.querySelectorAll('#escena-0 .btn-accion').forEach(b => {
+        if (!b.classList.contains('btn-rojo')) b.classList.remove('seleccionado');
+      });
+      btn.classList.add('seleccionado');
+      document.getElementById('grupo-dfs').style.display = tipo === 'dfs' ? 'block' : 'none';
+      document.getElementById('grupo-central').style.display = tipo === 'central' ? 'block' : 'none';
+    }
+
+    function simularFallaEscena1() {
+      falloEsc1 = !falloEsc1;
+      const rectN2 = document.getElementById('rect-nodo2-esc1');
+      const titN2 = document.getElementById('tit-nodo2-esc1');
+      const estN2 = document.getElementById('est-nodo2-esc1');
+      const rectCen = document.getElementById('rect-central');
+      const estCen = document.getElementById('est-central');
+
+      if (falloEsc1) {
+        rectN2.setAttribute('stroke', '#ef4444');
+        titN2.setAttribute('fill', '#f87171');
+        titN2.textContent = 'NOD-0002 (CAÍDO)';
+        estN2.setAttribute('fill', '#fca5a5');
+        estN2.textContent = '✖ SIN RESPUESTA (NOD-0001 sigue operando)';
+
+        rectCen.setAttribute('stroke', '#ef4444');
+        estCen.textContent = '✖ SISTEMA CAÍDO TOTALMENTE';
+      } else {
+        rectN2.setAttribute('stroke', '#4ade80');
+        titN2.setAttribute('fill', '#4ade80');
+        titN2.textContent = 'NOD-0002 (Activo)';
+        estN2.setAttribute('fill', '#86efac');
+        estN2.textContent = '● EN LÍNEA';
+
+        rectCen.setAttribute('stroke', '#fbbf24');
+        estCen.textContent = 'Punto Único de Falla';
+      }
+    }
+
+    function resaltarTarjeta(el) {
+      el.parentElement.querySelectorAll('.tarjeta-concepto').forEach(t => t.classList.remove('resaltada'));
+      el.classList.add('resaltada');
+    }
+
+    /* Escena 2: Sub-pestañas Bloque 3 */
+    function cambiarSubTab(idx, btn) {
+      document.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('activo'));
+      btn.classList.add('activo');
+      document.querySelectorAll('.contenido-subtab').forEach((c, i) => {
+        c.classList.toggle('activo', i === idx);
+      });
+    }
+
+    function simularAcceso(modo, btn) {
+      btn.parentElement.querySelectorAll('.btn-accion').forEach(b => b.classList.remove('seleccionado'));
+      btn.classList.add('seleccionado');
+      const cont = document.getElementById('visual-acceso');
+      if (modo === 'indexado') {
+        cont.innerHTML = `
+          <p style="color:#4ade80; font-weight:700; margin-bottom:10px;">⚡ Acceso Directo mediante <code>mapa_fragmentos_archivo</code>:</p>
+          <p style="font-size:13.5px; color:#e2e8f0; line-height:1.55;">
+            Para leer el <b>Bloque 3</b>, el sistema consulta la tabla índice en memoria y salta directamente a la dirección física en <code>NOD-0001</code> sin descargar ni recorrer los bloques 1 y 2.
+          </p>
+          <div style="display:flex; gap:10px; margin-top:14px;">
+            <div style="padding:10px 16px; background:#1e293b; border-radius:8px; opacity:0.4;">Bloque 1 (Omitido)</div>
+            <div style="padding:10px 16px; background:#1e293b; border-radius:8px; opacity:0.4;">Bloque 2 (Omitido)</div>
+            <div style="padding:10px 16px; background:#15803d; border:2px solid #4ade80; border-radius:8px; font-weight:700;">Bloque 3 (Lectura Directa)</div>
+          </div>`;
+      } else {
+        cont.innerHTML = `
+          <p style="color:#fbbf24; font-weight:700; margin-bottom:10px;">🐢 Acceso Secuencial Tradicional:</p>
+          <p style="font-size:13.5px; color:#e2e8f0; line-height:1.55;">
+            Para llegar al <b>Bloque 3</b>, el puntero debe leer obligatoriamente desde el byte 0 pasando por el Bloque 1 y el Bloque 2, consumiendo ancho de banda innecesario.
+          </p>
+          <div style="display:flex; gap:10px; margin-top:14px;">
+            <div style="padding:10px 16px; background:#78350f; border:1px solid #fbbf24; border-radius:8px;">1° Leer Bloque 1</div>
+            <div style="padding:10px 16px; background:#78350f; border:1px solid #fbbf24; border-radius:8px;">2° Leer Bloque 2</div>
+            <div style="padding:10px 16px; background:#15803d; border:2px solid #4ade80; border-radius:8px; font-weight:700;">3° Leer Bloque 3</div>
+          </div>`;
+      }
+    }
+
+    function seleccionarRuta(ruta, ubicacion, tam, el) {
+      document.querySelectorAll('.item-arbol').forEach(i => i.classList.remove('activo'));
+      el.classList.add('activo');
+      document.getElementById('detalle-ruta').innerHTML = `
+        <h4>Ruta Lógica: ${ruta}</h4>
+        <p><b>Distribución Física:</b> ${ubicacion}<br/><b>Tamaño Total:</b> ${tam} · <b>Estado:</b> Sincronizado</p>`;
+    }
+
+    /* Tablero de espacio libre 3.4 */
+    let sectores = [1, 1, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    function renderizarDisco() {
+      const rejilla = document.getElementById('rejilla-disco');
+      if (!rejilla) return;
+      rejilla.innerHTML = sectores.map((val, idx) => {
+        const cls = val === 0 ? 'libre' : (val === 1 ? 'ocupado-a' : 'ocupado-b');
+        const txt = val === 0 ? 'LIBRE' : (val === 1 ? 'F1 (A)' : 'F2 (B)');
+        return `<div class="sector ${cls}"><span>S${idx}</span><span>${txt}</span></div>`;
+      }).join('');
+    }
+    function asignarBloques() {
+      let puestos = 0;
+      for (let i = 0; i < sectores.length && puestos < 3; i++) {
+        if (sectores[i] === 0) { sectores[i] = 2; puestos++; }
+      }
+      renderizarDisco();
+    }
+    function liberarBloques() {
+      let quitados = 0;
+      for (let i = sectores.length - 1; i >= 0 && quitados < 3; i--) {
+        if (sectores[i] === 2) { sectores[i] = 0; quitados++; }
+      }
+      renderizarDisco();
+    }
+    renderizarDisco();
+
+    /* Escena 3: Niveles DFD */
+    const infoNivelesDFD = [
+      {
+        titulo: 'Nivel 0: Diagrama de Contexto',
+        desc: 'Muestra al DFS como un proceso único que interactúa con el Usuario Final (operaciones de archivos) y el Administrador (mantenimiento y métricas).'
+      },
+      {
+        titulo: 'Nivel 1: Procesos Principales',
+        desc: 'Descompone el sistema en 1.0 Gestión de Sesión, 2.0 Núcleo Distribuido y 3.0 Control Administrativo, conectados al Almacén de Datos Lógico.'
+      },
+      {
+        titulo: 'Nivel 2: Subprocesos Internos (2.1 a 2.4)',
+        desc: 'Detalla la Fragmentación (2.1), Replicación y Migración (2.2), Monitoreo de Salud y Tolerancia a Fallos (2.3) y Comunicación por Sockets TCP:9000 (2.4).'
+      }
+    ];
+    function cambiarNivelDFD(nivel, btn) {
+      btn.parentElement.querySelectorAll('.btn-accion').forEach(b => b.classList.remove('seleccionado'));
+      btn.classList.add('seleccionado');
+      [0, 1, 2].forEach(n => {
+        document.getElementById('capa-dfd-' + n).style.display = n === nivel ? 'block' : 'none';
+      });
+      document.getElementById('panel-explicacion-dfd').innerHTML = `
+        <h3>Explicación del Nivel Seleccionado</h3>
+        <div class="tarjeta-concepto resaltada">
+          <h4>${infoNivelesDFD[nivel].titulo}</h4>
+          <p>${infoNivelesDFD[nivel].desc}</p>
+        </div>
+        <div class="tarjeta-concepto">
+          <h4>Trazabilidad hacia el Diccionario de Datos</h4>
+          <p>Cada flecha entre burbujas tiene una estructura formal definida en el Diccionario de Datos (origen, destino, tipo de dato y descripción).</p>
+        </div>`;
+    }
+
+    /* Escena 4: Simulador en Vivo */
+    function simularSubida() {
+      document.getElementById('vivo-nodo2').classList.remove('caido');
+      document.getElementById('estado-n2').textContent = 'EN LÍNEA';
+      document.getElementById('estado-n2').style.color = '#4ade80';
+      document.getElementById('titulo-n2').style.color = '#4ade80';
+
+      document.getElementById('bloques-n1').innerHTML = `
+        <div class="bloque-chip chip-primario">F1 · Primario (SHA-256 OK)</div>
+        <div class="bloque-chip chip-replica">F2 · Réplica Local</div>`;
+      document.getElementById('bloques-n2').innerHTML = `
+        <div class="bloque-chip chip-primario">F2 · Primario (SHA-256 OK)</div>
+        <div class="bloque-chip chip-replica">F1 · Réplica Local</div>`;
+      document.getElementById('log-vivo').innerHTML = `
+        ✅ <b>reporte.pdf</b> dividido en <b>F1</b> y <b>F2</b>.<br/>
+        • Copia primaria repartida entre ambos nodos.<br/>
+        • Réplicas cruzadas verificadas con <b>SHA-256</b>.`;
+    }
+
+    function simularCaidaVivo() {
+      document.getElementById('vivo-nodo2').classList.add('caido');
+      document.getElementById('estado-n2').textContent = 'CAÍDO (TIMEOUT 3×5s)';
+      document.getElementById('estado-n2').style.color = '#f87171';
+      document.getElementById('titulo-n2').style.color = '#f87171';
+
+      document.getElementById('bloques-n1').innerHTML = `
+        <div class="bloque-chip chip-primario">F1 · Primario</div>
+        <div class="bloque-chip chip-primario">F2 · PROMOVIDO A PRIMARIO</div>`;
+      document.getElementById('log-vivo').innerHTML = `
+        ⚠️ <b>Subproceso 2.3</b> detectó caída de NOD-0002.<br/>
+        • Réplica <b>F2</b> en NOD-0001 promovida a primaria.<br/>
+        • Evento <code>EVT_RECUPERACION</code> registrado. El archivo sigue disponible.`;
+    }
+
+    function simularRecuperacionVivo() {
+      simularSubida();
+      document.getElementById('log-vivo').innerHTML = `
+        🔄 <b>NOD-0002 reconectado.</b><br/>
+        • Subproceso 2.3 notificó al Subproceso 2.2.<br/>
+        • Bloques sincronizados y estado normal restaurado.`;
+    }
+  </script>
+</body>
+</html>
