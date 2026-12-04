@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sistemas de Archivos Distribuidos (DFS) · Presentación Interactiva</title>
+  <title>Sistemas de Archivos Distribuidos (DFS) · Simulador Avanzado</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Segoe UI', Calibri, sans-serif;
-      background: #090f1d;
+      background: radial-gradient(circle at top, #0f172a 0%, #060a14 100%);
       color: #f1f5f9;
       min-height: 100vh;
       display: flex;
@@ -16,14 +16,15 @@
       overflow-x: hidden;
     }
 
-    /* Barra de navegación superior */
+    /* Barra superior */
     header {
-      background: linear-gradient(90deg, #142D55 0%, #1e3a6e 60%, #801828 100%);
+      background: linear-gradient(90deg, #0f2547 0%, #1a3668 55%, #781424 100%);
       padding: 12px 24px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 2px solid rgba(148, 163, 184, 0.25);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
       flex-wrap: wrap;
       gap: 12px;
       position: sticky;
@@ -34,7 +35,7 @@
       font-size: 16.5px;
       font-weight: 700;
       color: #ffffff;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.4px;
     }
     .marca p {
       font-size: 12px;
@@ -48,7 +49,7 @@
       flex-wrap: wrap;
     }
     .btn-nav {
-      background: rgba(15, 23, 42, 0.75);
+      background: rgba(15, 23, 42, 0.8);
       border: 1px solid #334155;
       color: #cbd5e1;
       padding: 8px 14px;
@@ -56,7 +57,7 @@
       font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: all 0.22s ease;
     }
     .btn-nav:hover {
       background: #1e293b;
@@ -67,24 +68,18 @@
       background: #801828;
       border-color: #fda4af;
       color: #ffffff;
-      box-shadow: 0 0 14px rgba(244, 63, 94, 0.45);
+      box-shadow: 0 0 16px rgba(244, 63, 94, 0.5);
     }
 
-    /* Contenedor de escenas */
     main {
       flex: 1;
-      padding: 22px 28px;
-      max-width: 1360px;
+      padding: 20px 26px;
+      max-width: 1380px;
       width: 100%;
       margin: 0 auto;
     }
-    .escena {
-      display: none;
-      animation: aparecer 0.4s ease;
-    }
-    .escena.activa {
-      display: block;
-    }
+    .escena { display: none; animation: aparecer 0.4s ease; }
+    .escena.activa { display: block; }
     @keyframes aparecer {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
@@ -94,27 +89,24 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       border-bottom: 1px solid #1e293b;
       padding-bottom: 10px;
       flex-wrap: wrap;
       gap: 10px;
     }
-    .encabezado-escena h2 {
-      font-size: 22px;
-      color: #ffffff;
-    }
+    .encabezado-escena h2 { font-size: 21px; color: #ffffff; }
     .etiqueta-bloque {
-      background: #1e3a8a;
+      background: rgba(30, 58, 138, 0.65);
+      border: 1px solid #3b82f6;
       color: #93c5fd;
       padding: 4px 12px;
       border-radius: 999px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.6px;
     }
 
-    /* Grid y tarjetas visuales */
     .grid-2 {
       display: grid;
       grid-template-columns: 1.35fr 1fr;
@@ -122,86 +114,61 @@
       align-items: stretch;
     }
     .panel {
-      background: #11192e;
+      background: rgba(17, 25, 46, 0.92);
       border: 1px solid #1e293b;
       border-radius: 14px;
       padding: 18px;
       display: flex;
       flex-direction: column;
       gap: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     }
     .panel h3 {
-      font-size: 14px;
+      font-size: 13.5px;
       text-transform: uppercase;
       letter-spacing: 0.6px;
       color: #38bdf8;
     }
 
-    /* Botones de acción dentro de paneles */
-    .fila-botones {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .fila-botones { display: flex; gap: 8px; flex-wrap: wrap; }
     .btn-accion {
       background: #1e293b;
       border: 1px solid #334155;
       color: #e2e8f0;
-      padding: 7px 12px;
+      padding: 8px 13px;
       border-radius: 8px;
       font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s;
     }
-    .btn-accion:hover { background: #334155; }
-    .btn-accion.seleccionado {
-      background: #0284c7;
-      border-color: #7dd3fc;
-      color: #ffffff;
-    }
-    .btn-verde {
-      background: #14532d;
-      border-color: #4ade80;
-      color: #dcfce7;
-    }
-    .btn-rojo {
-      background: #7f1d1d;
-      border-color: #f87171;
-      color: #fee2e2;
-    }
+    .btn-accion:hover { background: #334155; transform: translateY(-1px); }
+    .btn-accion.seleccionado { background: #0284c7; border-color: #7dd3fc; color: #ffffff; }
+    .btn-verde { background: #14532d; border-color: #4ade80; color: #dcfce7; }
+    .btn-verde:hover { background: #166534; }
+    .btn-rojo { background: #7f1d1d; border-color: #f87171; color: #fee2e2; }
+    .btn-rojo:hover { background: #991b1b; }
+    .btn-morado { background: #4c1d95; border-color: #c084fc; color: #f3e8ff; }
+    .btn-morado:hover { background: #5b21b6; }
 
-    /* Tarjetas de conceptos clave */
     .tarjeta-concepto {
       background: #18233c;
       border-left: 4px solid #38bdf8;
       padding: 12px 14px;
       border-radius: 8px;
       transition: all 0.25s;
+      cursor: pointer;
     }
     .tarjeta-concepto.resaltada {
       background: #1e2f52;
       border-left-color: #f43f5e;
       box-shadow: 0 0 16px rgba(244, 63, 94, 0.25);
     }
-    .tarjeta-concepto h4 {
-      font-size: 14.5px;
-      color: #ffffff;
-      margin-bottom: 4px;
-    }
-    .tarjeta-concepto p {
-      font-size: 13px;
-      color: #cbd5e1;
-      line-height: 1.45;
-    }
+    .tarjeta-concepto h4 { font-size: 14.5px; color: #ffffff; margin-bottom: 4px; }
+    .tarjeta-concepto p { font-size: 13px; color: #cbd5e1; line-height: 1.45; }
 
     /* Sub-pestañas Bloque 3 */
-    .sub-tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-    }
+    .sub-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
     .sub-tab {
       background: #162038;
       border: 1px solid #29385c;
@@ -212,15 +179,11 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .sub-tab.activo {
-      background: #1d4ed8;
-      border-color: #93c5fd;
-      color: #ffffff;
-    }
+    .sub-tab.activo { background: #1d4ed8; border-color: #93c5fd; color: #ffffff; }
     .contenido-subtab { display: none; }
     .contenido-subtab.activo { display: block; }
 
-    /* Tablero de bloques de disco (3.4 Espacio Libre) */
+    /* Tablero de espacio libre */
     .rejilla-disco {
       display: grid;
       grid-template-columns: repeat(8, 1fr);
@@ -239,23 +202,10 @@
       border: 1px solid #334155;
       transition: all 0.3s ease;
     }
-    .sector.libre {
-      background: #0f172a;
-      color: #64748b;
-      border-style: dashed;
-    }
-    .sector.ocupado-a {
-      background: #1e3a8a;
-      border-color: #60a5fa;
-      color: #dbeafe;
-    }
-    .sector.ocupado-b {
-      background: #701a75;
-      border-color: #e879f9;
-      color: #fae8ff;
-    }
+    .sector.libre { background: #0f172a; color: #64748b; border-style: dashed; }
+    .sector.ocupado-a { background: #1e3a8a; border-color: #60a5fa; color: #dbeafe; }
+    .sector.ocupado-b { background: #701a75; border-color: #e879f9; color: #fae8ff; }
 
-    /* Árbol de directorios (3.3) */
     .item-arbol {
       padding: 9px 12px;
       border-radius: 8px;
@@ -268,46 +218,92 @@
       align-items: center;
       font-size: 13.5px;
     }
-    .item-arbol:hover, .item-arbol.activo {
-      border-color: #38bdf8;
-      background: #1e2e52;
-    }
+    .item-arbol:hover, .item-arbol.activo { border-color: #38bdf8; background: #1e2e52; }
 
-    /* Simulador En Vivo (Escena 4) */
-    .flujo-en-vivo {
+    /* ================= SIMULADOR AVANZADO ESCENA 4 ================= */
+    .simulador-layout {
       display: grid;
-      grid-template-columns: 1fr auto 1fr auto 1fr;
-      gap: 12px;
-      align-items: center;
-      margin-top: 10px;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 18px;
+      align-items: stretch;
     }
-    .caja-nodo {
-      background: #16213b;
-      border: 2px solid #38bdf8;
+    .canvas-simulador {
+      background: radial-gradient(circle at center, #111c36 0%, #070c18 100%);
+      border: 1px solid #1e293b;
       border-radius: 12px;
-      padding: 14px;
-      min-height: 195px;
-      transition: all 0.3s;
+      padding: 12px;
+      position: relative;
+      overflow: hidden;
     }
-    .caja-nodo.caido {
-      border-color: #ef4444;
-      background: rgba(127, 29, 29, 0.28);
-      opacity: 0.65;
+    .linea-red-animada {
+      stroke-dasharray: 7 5;
+      animation: flujoRed 1s linear infinite;
     }
-    .bloque-chip {
-      display: inline-block;
-      padding: 4px 8px;
-      border-radius: 6px;
-      font-size: 11.5px;
-      font-weight: 700;
-      margin: 4px 4px 0 0;
+    @keyframes flujoRed {
+      to { stroke-dashoffset: -24; }
     }
-    .chip-primario { background: #15803d; color: #dcfce7; border: 1px solid #4ade80; }
-    .chip-replica { background: #1d4ed8; color: #dbeafe; border: 1px solid #60a5fa; }
+    .pulso-led {
+      animation: parpadeoLed 1.4s infinite;
+    }
+    @keyframes parpadeoLed {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
 
-    /* Pie con guía de teclado */
+    /* Consola tipo Kernel / Bitácora */
+    .consola-kernel {
+      background: #050811;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 12px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 12px;
+      color: #a7f3d0;
+      height: 230px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .linea-log {
+      line-height: 1.4;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.5);
+      padding-bottom: 4px;
+    }
+    .log-hora { color: #64748b; }
+    .log-info { color: #38bdf8; }
+    .log-ok { color: #4ade80; }
+    .log-alerta { color: #f87171; font-weight: 700; }
+    .log-warn { color: #fbbf24; }
+
+    /* Barras de telemetría de nodos */
+    .telemetria-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .card-telemetria {
+      background: #0d1527;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .barra-fondo {
+      width: 100%;
+      height: 7px;
+      background: #1e293b;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+    .barra-relleno {
+      height: 100%;
+      background: linear-gradient(90deg, #0284c7, #4ade80);
+      transition: width 0.5s ease;
+    }
+
     footer {
-      background: #0d1528;
+      background: #0a1020;
       border-top: 1px solid #1e293b;
       padding: 8px 24px;
       display: flex;
@@ -318,9 +314,8 @@
       gap: 8px;
     }
 
-    @media (max-width: 960px) {
-      .grid-2 { grid-template-columns: 1fr; }
-      .flujo-en-vivo { grid-template-columns: 1fr; }
+    @media (max-width: 1024px) {
+      .grid-2, .simulador-layout { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -362,23 +357,21 @@
               <rect x="235" y="18" width="150" height="46" rx="10" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2" />
               <text x="310" y="45" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">Vista Lógica Única</text>
 
-              <path d="M 270 64 L 155 135" stroke="#4ade80" stroke-width="2.2" stroke-dasharray="5 4" />
-              <path d="M 350 64 L 465 135" stroke="#4ade80" stroke-width="2.2" stroke-dasharray="5 4" />
+              <path d="M 270 64 L 155 135" stroke="#4ade80" stroke-width="2.2" class="linea-red-animada" />
+              <path d="M 350 64 L 465 135" stroke="#4ade80" stroke-width="2.2" class="linea-red-animada" />
               <path id="enlace-nodos-1" d="M 235 195 L 385 195" stroke="#38bdf8" stroke-width="3" />
               <text x="310" y="185" text-anchor="middle" fill="#7dd3fc" font-size="11" font-weight="600">Sockets TCP:9000 · Latidos 10s</text>
 
-              <circle r="5" fill="#4ade80">
+              <circle id="pulso-dfs-1" r="5.5" fill="#4ade80">
                 <animateMotion dur="2s" repeatCount="indefinite" path="M 235 195 L 385 195 L 235 195" />
               </circle>
 
-              <!-- Nodo 1 -->
               <rect x="55" y="138" width="180" height="115" rx="12" fill="#16213b" stroke="#4ade80" stroke-width="2.5" />
               <text x="145" y="165" text-anchor="middle" fill="#4ade80" font-size="14" font-weight="700">NOD-0001 (Activo)</text>
               <text x="145" y="185" text-anchor="middle" fill="#cbd5e1" font-size="11.5">IP: 192.168.1.10 · NTFS</text>
               <text x="145" y="206" text-anchor="middle" fill="#93c5fd" font-size="11">Bloques Primarios + Réplicas</text>
               <text x="145" y="232" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">● EN LÍNEA</text>
 
-              <!-- Nodo 2 -->
               <g id="caja-nodo2-esc1">
                 <rect id="rect-nodo2-esc1" x="385" y="138" width="180" height="115" rx="12" fill="#16213b" stroke="#4ade80" stroke-width="2.5" />
                 <text id="tit-nodo2-esc1" x="475" y="165" text-anchor="middle" fill="#4ade80" font-size="14" font-weight="700">NOD-0002 (Activo)</text>
@@ -388,7 +381,7 @@
               </g>
             </g>
 
-            <!-- Vista Centralizada (oculta al inicio) -->
+            <!-- Vista Centralizada -->
             <g id="grupo-central" style="display:none;">
               <rect id="rect-central" x="210" y="45" width="200" height="90" rx="12" fill="#1e293b" stroke="#fbbf24" stroke-width="2.5" />
               <text x="310" y="78" text-anchor="middle" fill="#fbbf24" font-size="14" font-weight="700">Servidor Único Central</text>
@@ -397,6 +390,12 @@
               <path d="M 140 225 L 260 135" stroke="#94a3b8" stroke-width="2" />
               <path d="M 310 225 L 310 135" stroke="#94a3b8" stroke-width="2" />
               <path d="M 480 225 L 360 135" stroke="#94a3b8" stroke-width="2" />
+
+              <g id="paquetes-centrales">
+                <circle r="4.5" fill="#fbbf24"><animateMotion dur="1.8s" repeatCount="indefinite" path="M 140 225 L 260 135" /></circle>
+                <circle r="4.5" fill="#fbbf24"><animateMotion dur="1.5s" repeatCount="indefinite" path="M 310 225 L 310 135" /></circle>
+                <circle r="4.5" fill="#fbbf24"><animateMotion dur="2.1s" repeatCount="indefinite" path="M 480 225 L 360 135" /></circle>
+              </g>
 
               <rect x="85" y="225" width="110" height="42" rx="8" fill="#16213b" stroke="#475569" />
               <text x="140" y="250" text-anchor="middle" fill="#cbd5e1" font-size="12">Cliente A</text>
@@ -458,6 +457,9 @@
               <path d="M 170 120 L 245 75" stroke="#38bdf8" stroke-width="2.2" />
               <path d="M 170 120 L 245 165" stroke="#38bdf8" stroke-width="2.2" />
 
+              <circle r="4.5" fill="#38bdf8"><animateMotion dur="2s" repeatCount="indefinite" path="M 170 120 L 245 75" /></circle>
+              <circle r="4.5" fill="#38bdf8"><animateMotion dur="2s" repeatCount="indefinite" path="M 170 120 L 245 165" /></circle>
+
               <rect x="245" y="38" width="160" height="68" rx="8" fill="#14532d" stroke="#4ade80" stroke-width="2" />
               <text x="325" y="65" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">Fragmento F1 (1.2 MB)</text>
               <text x="325" y="84" text-anchor="middle" fill="#86efac" font-size="10.5">SHA-256: 8f4a...91c2</text>
@@ -506,7 +508,7 @@
               <p style="font-size:13.5px; color:#e2e8f0; line-height:1.55;">
                 Para leer el <b>Bloque 3</b>, el sistema consulta la tabla índice en memoria y salta directamente a la dirección física en <code>NOD-0001</code> sin descargar ni recorrer los bloques 1 y 2.
               </p>
-              <div style="display:flex; gap:10px; margin-top:14px;">
+              <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
                 <div style="padding:10px 16px; background:#1e293b; border-radius:8px; opacity:0.4;">Bloque 1 (Omitido)</div>
                 <div style="padding:10px 16px; background:#1e293b; border-radius:8px; opacity:0.4;">Bloque 2 (Omitido)</div>
                 <div style="padding:10px 16px; background:#15803d; border:2px solid #4ade80; border-radius:8px; font-weight:700;">Bloque 3 (Lectura Directa)</div>
@@ -619,6 +621,9 @@
               <path d="M 205 165 L 145 165" stroke="#38bdf8" stroke-width="2" />
               <path d="M 495 135 L 435 135" stroke="#c084fc" stroke-width="2" />
               <path d="M 435 165 L 495 165" stroke="#4ade80" stroke-width="2" />
+
+              <circle r="4.5" fill="#4ade80"><animateMotion dur="2.2s" repeatCount="indefinite" path="M 145 135 L 205 135" /></circle>
+              <circle r="4.5" fill="#c084fc"><animateMotion dur="2.5s" repeatCount="indefinite" path="M 495 135 L 435 135" /></circle>
             </g>
 
             <!-- Nivel 1 -->
@@ -639,8 +644,8 @@
               <text x="320" y="267" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700">Almacén de Datos Lógico Distribuido</text>
 
               <path d="M 230 95 L 250 95" stroke="#4ade80" stroke-width="2" />
-              <path d="M 440 95 L 440 95" stroke="#c084fc" stroke-width="2" />
               <path d="M 345 143 L 345 245" stroke="#38bdf8" stroke-width="2" />
+              <circle r="4.5" fill="#38bdf8"><animateMotion dur="2s" repeatCount="indefinite" path="M 345 143 L 345 245" /></circle>
             </g>
 
             <!-- Nivel 2 -->
@@ -667,6 +672,9 @@
               <path d="M 212 80 L 248 80" stroke="#4ade80" stroke-width="2" />
               <path d="M 412 80 L 435 80" stroke="#fbbf24" stroke-width="2" />
               <path d="M 485 118 L 395 155" stroke="#f43f5e" stroke-width="2" />
+
+              <circle r="4.5" fill="#4ade80"><animateMotion dur="1.8s" repeatCount="indefinite" path="M 212 80 L 248 80" /></circle>
+              <circle r="4.5" fill="#f43f5e"><animateMotion dur="2s" repeatCount="indefinite" path="M 395 155 L 485 118 L 395 155" /></circle>
             </g>
           </svg>
         </div>
@@ -685,46 +693,120 @@
       </div>
     </section>
 
-    <!-- ==================== ESCENA 4: SIMULADOR EN VIVO ==================== -->
+    <!-- ==================== ESCENA 4: SIMULADOR MAESTRÍA EN VIVO ==================== -->
     <section class="escena" id="escena-3">
       <div class="encabezado-escena">
-        <h2>4. Simulación en Vivo: Ciclo de Vida de un Archivo en el DFS</h2>
-        <span class="etiqueta-bloque">OPERACIÓN REAL ENTRE NOD-0001 Y NOD-0002</span>
+        <h2>4. Simulación en Vivo: Ciclo de Vida, Replicación y Tolerancia a Fallos</h2>
+        <span class="etiqueta-bloque">CLÚSTER SIMÉTRICO EN TIEMPO REAL · TCP:9000</span>
       </div>
 
       <div class="panel">
         <div class="fila-botones">
           <button class="btn-accion btn-verde" onclick="simularSubida()">1. Subir "reporte.pdf" (Fragmentar + SHA-256)</button>
-          <button class="btn-accion btn-rojo" onclick="simularCaidaVivo()">2. Simular Caída de NOD-0002</button>
-          <button class="btn-accion" onclick="simularRecuperacionVivo()">3. Reconectar NOD-0002 y Resincronizar</button>
+          <button class="btn-accion btn-rojo" onclick="simularCaidaVivo()">2. Desconectar NOD-0002 (Fallo)</button>
+          <button class="btn-accion btn-morado" onclick="simularLecturaCliente()">3. Leer Archivo (Cliente en Modo Degradado)</button>
+          <button class="btn-accion" onclick="simularRecuperacionVivo()">4. Reconectar NOD-0002 y Resincronizar</button>
         </div>
 
-        <div class="flujo-en-vivo">
-          <div class="caja-nodo" id="vivo-nodo1">
-            <h4 style="color:#4ade80; margin-bottom:6px;">🖥️ NOD-0001 (192.168.1.10)</h4>
-            <p style="font-size:12px; color:#94a3b8; margin-bottom:10px;">Estado: <b id="estado-n1" style="color:#4ade80;">EN LÍNEA</b></p>
-            <div id="bloques-n1"><span style="font-size:12px; color:#64748b;">Esperando archivo...</span></div>
+        <div class="simulador-layout">
+          <!-- Topología Física y Flujo de Paquetes -->
+          <div class="canvas-simulador">
+            <svg id="svg-simulador-vivo" viewBox="0 0 760 365" style="width:100%; height:100%;">
+              <defs>
+                <filter id="brillo-neon" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="3.5" result="blur" />
+                  <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                </filter>
+              </defs>
+
+              <!-- Capa Cliente / Orquestador Superior -->
+              <rect x="275" y="12" width="210" height="54" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+              <text x="380" y="35" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">Cliente / Subproceso 2.1</text>
+              <text id="subtitulo-cliente" x="380" y="53" text-anchor="middle" fill="#cbd5e1" font-size="11">Listo para fragmentar archivos (SHA-256)</text>
+
+              <!-- Líneas de bus de datos hacia Nodo 1 y Nodo 2 -->
+              <path id="bus-c-n1" d="M 330 66 L 175 135" stroke="#334155" stroke-width="2.5" />
+              <path id="bus-c-n2" d="M 430 66 L 585 135" stroke="#334155" stroke-width="2.5" />
+
+              <!-- Bus de Heartbeat y Replicación Cruzada entre Nodos -->
+              <path id="bus-n1-n2" d="M 305 225 L 455 225" stroke="#38bdf8" stroke-width="2.5" class="linea-red-animada" />
+              <rect x="322" y="196" width="116" height="22" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1" />
+              <text id="texto-latido" x="380" y="211" text-anchor="middle" fill="#7dd3fc" font-size="10.5" font-weight="700">♥ Latido 10s · 12ms</text>
+
+              <!-- Partícula permanente de Heartbeat -->
+              <circle id="particula-latido" r="5" fill="#4ade80" filter="url(#brillo-neon)">
+                <animateMotion dur="2s" repeatCount="indefinite" path="M 305 225 L 455 225 L 305 225" />
+              </circle>
+
+              <!-- Partículas dinámicas de transferencia de datos (se activan por JS) -->
+              <circle id="paquete-datos-1" r="6.5" fill="#38bdf8" filter="url(#brillo-neon)" style="display:none;" />
+              <circle id="paquete-datos-2" r="6.5" fill="#fbbf24" filter="url(#brillo-neon)" style="display:none;" />
+
+              <!-- ================= SERVIDOR NOD-0001 ================= -->
+              <g id="grupo-srv-1">
+                <rect x="35" y="138" width="270" height="205" rx="14" fill="#131e38" stroke="#4ade80" stroke-width="2.5" />
+                <circle cx="58" cy="162" r="6" fill="#4ade80" class="pulso-led" />
+                <text x="72" y="166" fill="#ffffff" font-size="14" font-weight="700">NOD-0001 (192.168.1.10)</text>
+                <text x="52" y="185" fill="#86efac" font-size="11" font-weight="700">● EN LÍNEA · Puerto TCP:9000</text>
+
+                <!-- Slot Bloque 1 -->
+                <rect id="slot-n1-b1" x="52" y="200" width="236" height="54" rx="8" fill="#0b1222" stroke="#334155" stroke-dasharray="4 3" />
+                <text id="txt-n1-b1-t" x="64" y="221" fill="#64748b" font-size="11.5" font-weight="700">[Slot 1] Vacío</text>
+                <text id="txt-n1-b1-h" x="64" y="239" fill="#475569" font-size="10">SHA-256: --</text>
+
+                <!-- Slot Bloque 2 -->
+                <rect id="slot-n1-b2" x="52" y="266" width="236" height="54" rx="8" fill="#0b1222" stroke="#334155" stroke-dasharray="4 3" />
+                <text id="txt-n1-b2-t" x="64" y="287" fill="#64748b" font-size="11.5" font-weight="700">[Slot 2] Vacío</text>
+                <text id="txt-n1-b2-h" x="64" y="305" fill="#475569" font-size="10">SHA-256: --</text>
+              </g>
+
+              <!-- ================= SERVIDOR NOD-0002 ================= -->
+              <g id="grupo-srv-2">
+                <rect id="rect-srv-2" x="455" y="138" width="270" height="205" rx="14" fill="#131e38" stroke="#4ade80" stroke-width="2.5" />
+                <circle id="led-srv-2" cx="478" cy="162" r="6" fill="#4ade80" class="pulso-led" />
+                <text id="tit-srv-2" x="492" y="166" fill="#ffffff" font-size="14" font-weight="700">NOD-0002 (192.168.1.11)</text>
+                <text id="est-srv-2" x="472" y="185" fill="#86efac" font-size="11" font-weight="700">● EN LÍNEA · Puerto TCP:9000</text>
+
+                <!-- Slot Bloque 1 -->
+                <rect id="slot-n2-b1" x="472" y="200" width="236" height="54" rx="8" fill="#0b1222" stroke="#334155" stroke-dasharray="4 3" />
+                <text id="txt-n2-b1-t" x="484" y="221" fill="#64748b" font-size="11.5" font-weight="700">[Slot 1] Vacío</text>
+                <text id="txt-n2-b1-h" x="484" y="239" fill="#475569" font-size="10">SHA-256: --</text>
+
+                <!-- Slot Bloque 2 -->
+                <rect id="slot-n2-b2" x="472" y="266" width="236" height="54" rx="8" fill="#0b1222" stroke="#334155" stroke-dasharray="4 3" />
+                <text id="txt-n2-b2-t" x="484" y="287" fill="#64748b" font-size="11.5" font-weight="700">[Slot 2] Vacío</text>
+                <text id="txt-n2-b2-h" x="484" y="305" fill="#475569" font-size="10">SHA-256: --</text>
+              </g>
+            </svg>
           </div>
 
-          <div style="text-align:center; font-size:12px; color:#38bdf8; font-weight:700;">
-            ⇄<br/>TCP:9000<br/>SHA-256
-          </div>
+          <!-- Panel Derecho: Telemetría + Consola Kernel Inmutable -->
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="telemetria-grid">
+              <div class="card-telemetria">
+                <div style="display:flex; justify-content:space-between; font-size:11.5px;">
+                  <span style="color:#94a3b8; font-weight:700;">DISCO NOD-0001</span>
+                  <span id="pct-n1" style="color:#4ade80; font-weight:700;">18% usado</span>
+                </div>
+                <div class="barra-fondo"><div id="barra-n1" class="barra-relleno" style="width:18%;"></div></div>
+              </div>
+              <div class="card-telemetria">
+                <div style="display:flex; justify-content:space-between; font-size:11.5px;">
+                  <span style="color:#94a3b8; font-weight:700;">DISCO NOD-0002</span>
+                  <span id="pct-n2" style="color:#4ade80; font-weight:700;">18% usado</span>
+                </div>
+                <div class="barra-fondo"><div id="barra-n2" class="barra-relleno" style="width:18%;"></div></div>
+              </div>
+            </div>
 
-          <div class="caja-nodo" style="border-color:#c084fc;">
-            <h4 style="color:#c084fc; margin-bottom:6px;">🗄️ Catálogo & Bitácora</h4>
-            <p style="font-size:12px; color:#cbd5e1; line-height:1.45;" id="log-vivo">
-              Sistema listo. Presiona <b>"1. Subir reporte.pdf"</b> para observar la fragmentación y replicación automática.
-            </p>
-          </div>
-
-          <div style="text-align:center; font-size:12px; color:#38bdf8; font-weight:700;">
-            ⇄<br/>Latidos<br/>10 seg
-          </div>
-
-          <div class="caja-nodo" id="vivo-nodo2">
-            <h4 style="color:#4ade80; margin-bottom:6px;" id="titulo-n2">🖥️ NOD-0002 (192.168.1.11)</h4>
-            <p style="font-size:12px; color:#94a3b8; margin-bottom:10px;">Estado: <b id="estado-n2" style="color:#4ade80;">EN LÍNEA</b></p>
-            <div id="bloques-n2"><span style="font-size:12px; color:#64748b;">Esperando archivo...</span></div>
+            <div style="font-size:12px; font-weight:700; color:#c084fc; text-transform:uppercase; letter-spacing:0.5px;">
+              📟 Registro_Inmutable (Bitácora Append-Only)
+            </div>
+            <div class="consola-kernel" id="consola-kernel">
+              <div class="linea-log"><span class="log-hora">[INIT]</span> <span class="log-info">Clúster DFS inicializado (NOD-0001 ↔ NOD-0002).</span></div>
+              <div class="linea-log"><span class="log-hora">[2.3.1]</span> <span class="log-ok">Monitoreo periódico activo cada 10s por TCP:9000.</span></div>
+              <div class="linea-log"><span class="log-hora">[WAIT]</span> Esperando operación del usuario en el panel superior...</div>
+            </div>
           </div>
         </div>
       </div>
@@ -742,12 +824,8 @@
 
     function cambiarEscena(indice) {
       escenaActual = indice;
-      document.querySelectorAll('.escena').forEach((el, i) => {
-        el.classList.toggle('activa', i === indice);
-      });
-      document.querySelectorAll('.btn-nav').forEach((btn, i) => {
-        btn.classList.toggle('activo', i === indice);
-      });
+      document.querySelectorAll('.escena').forEach((el, i) => el.classList.toggle('activa', i === indice));
+      document.querySelectorAll('.btn-nav').forEach((btn, i) => btn.classList.toggle('activo', i === indice));
     }
 
     document.addEventListener('keydown', (e) => {
@@ -755,7 +833,7 @@
       if (e.key === 'ArrowLeft') cambiarEscena((escenaActual - 1 + totalEscenas) % totalEscenas);
     });
 
-    /* Escena 1: Arquitecturas y falla */
+    /* Escena 1 */
     let falloEsc1 = false;
     function mostrarArquitectura(tipo, btn) {
       document.querySelectorAll('#escena-0 .btn-accion').forEach(b => {
@@ -773,6 +851,7 @@
       const estN2 = document.getElementById('est-nodo2-esc1');
       const rectCen = document.getElementById('rect-central');
       const estCen = document.getElementById('est-central');
+      const paqCen = document.getElementById('paquetes-centrales');
 
       if (falloEsc1) {
         rectN2.setAttribute('stroke', '#ef4444');
@@ -783,6 +862,7 @@
 
         rectCen.setAttribute('stroke', '#ef4444');
         estCen.textContent = '✖ SISTEMA CAÍDO TOTALMENTE';
+        paqCen.style.display = 'none';
       } else {
         rectN2.setAttribute('stroke', '#4ade80');
         titN2.setAttribute('fill', '#4ade80');
@@ -792,6 +872,7 @@
 
         rectCen.setAttribute('stroke', '#fbbf24');
         estCen.textContent = 'Punto Único de Falla';
+        paqCen.style.display = 'block';
       }
     }
 
@@ -800,13 +881,11 @@
       el.classList.add('resaltada');
     }
 
-    /* Escena 2: Sub-pestañas Bloque 3 */
+    /* Escena 2 */
     function cambiarSubTab(idx, btn) {
       document.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('activo'));
       btn.classList.add('activo');
-      document.querySelectorAll('.contenido-subtab').forEach((c, i) => {
-        c.classList.toggle('activo', i === idx);
-      });
+      document.querySelectorAll('.contenido-subtab').forEach((c, i) => c.classList.toggle('activo', i === idx));
     }
 
     function simularAcceso(modo, btn) {
@@ -819,7 +898,7 @@
           <p style="font-size:13.5px; color:#e2e8f0; line-height:1.55;">
             Para leer el <b>Bloque 3</b>, el sistema consulta la tabla índice en memoria y salta directamente a la dirección física en <code>NOD-0001</code> sin descargar ni recorrer los bloques 1 y 2.
           </p>
-          <div style="display:flex; gap:10px; margin-top:14px;">
+          <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
             <div style="padding:10px 16px; background:#1e293b; border-radius:8px; opacity:0.4;">Bloque 1 (Omitido)</div>
             <div style="padding:10px 16px; background:#1e293b; border-radius:8px; opacity:0.4;">Bloque 2 (Omitido)</div>
             <div style="padding:10px 16px; background:#15803d; border:2px solid #4ade80; border-radius:8px; font-weight:700;">Bloque 3 (Lectura Directa)</div>
@@ -830,7 +909,7 @@
           <p style="font-size:13.5px; color:#e2e8f0; line-height:1.55;">
             Para llegar al <b>Bloque 3</b>, el puntero debe leer obligatoriamente desde el byte 0 pasando por el Bloque 1 y el Bloque 2, consumiendo ancho de banda innecesario.
           </p>
-          <div style="display:flex; gap:10px; margin-top:14px;">
+          <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
             <div style="padding:10px 16px; background:#78350f; border:1px solid #fbbf24; border-radius:8px;">1° Leer Bloque 1</div>
             <div style="padding:10px 16px; background:#78350f; border:1px solid #fbbf24; border-radius:8px;">2° Leer Bloque 2</div>
             <div style="padding:10px 16px; background:#15803d; border:2px solid #4ade80; border-radius:8px; font-weight:700;">3° Leer Bloque 3</div>
@@ -846,7 +925,6 @@
         <p><b>Distribución Física:</b> ${ubicacion}<br/><b>Tamaño Total:</b> ${tam} · <b>Estado:</b> Sincronizado</p>`;
     }
 
-    /* Tablero de espacio libre 3.4 */
     let sectores = [1, 1, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0];
     function renderizarDisco() {
       const rejilla = document.getElementById('rejilla-disco');
@@ -873,7 +951,7 @@
     }
     renderizarDisco();
 
-    /* Escena 3: Niveles DFD */
+    /* Escena 3 */
     const infoNivelesDFD = [
       {
         titulo: 'Nivel 0: Diagrama de Contexto',
@@ -906,46 +984,164 @@
         </div>`;
     }
 
-    /* Escena 4: Simulador en Vivo */
-    function simularSubida() {
-      document.getElementById('vivo-nodo2').classList.remove('caido');
-      document.getElementById('estado-n2').textContent = 'EN LÍNEA';
-      document.getElementById('estado-n2').style.color = '#4ade80';
-      document.getElementById('titulo-n2').style.color = '#4ade80';
+    /* ================= LÓGICA DEL SIMULADOR AVANZADO (ESCENA 4) ================= */
+    let estadoArchivoSubido = false;
+    let estadoNodo2Caido = false;
 
-      document.getElementById('bloques-n1').innerHTML = `
-        <div class="bloque-chip chip-primario">F1 · Primario (SHA-256 OK)</div>
-        <div class="bloque-chip chip-replica">F2 · Réplica Local</div>`;
-      document.getElementById('bloques-n2').innerHTML = `
-        <div class="bloque-chip chip-primario">F2 · Primario (SHA-256 OK)</div>
-        <div class="bloque-chip chip-replica">F1 · Réplica Local</div>`;
-      document.getElementById('log-vivo').innerHTML = `
-        ✅ <b>reporte.pdf</b> dividido en <b>F1</b> y <b>F2</b>.<br/>
-        • Copia primaria repartida entre ambos nodos.<br/>
-        • Réplicas cruzadas verificadas con <b>SHA-256</b>.`;
+    function agregarLog(etiqueta, mensaje, clase = 'log-info') {
+      const consola = document.getElementById('consola-kernel');
+      const ahora = new Date();
+      const hora = ahora.toTimeString().split(' ')[0];
+      const div = document.createElement('div');
+      div.className = 'linea-log';
+      div.innerHTML = `<span class="log-hora">[${hora}] [${etiqueta}]</span> <span class="${clase}">${mensaje}</span>`;
+      consola.appendChild(div);
+      consola.scrollTop = consola.scrollHeight;
+    }
+
+    function animarPaquete(idCirculo, x1, y1, x2, y2, color) {
+      const c = document.getElementById(idCirculo);
+      c.setAttribute('fill', color);
+      c.style.display = 'block';
+      let progreso = 0;
+      const intervalo = setInterval(() => {
+        progreso += 0.05;
+        if (progreso >= 1) {
+          clearInterval(intervalo);
+          c.style.display = 'none';
+        } else {
+          c.setAttribute('cx', x1 + (x2 - x1) * progreso);
+          c.setAttribute('cy', y1 + (y2 - y1) * progreso);
+        }
+      }, 25);
+    }
+
+    function pintarSlot(idRect, idTit, idHash, titulo, hash, colorBorde, colorFondo, colorTexto) {
+      const r = document.getElementById(idRect);
+      r.setAttribute('stroke', colorBorde);
+      r.setAttribute('fill', colorFondo);
+      r.removeAttribute('stroke-dasharray');
+      document.getElementById(idTit).textContent = titulo;
+      document.getElementById(idTit).setAttribute('fill', colorTexto);
+      document.getElementById(idHash).textContent = hash;
+      document.getElementById(idHash).setAttribute('fill', '#cbd5e1');
+    }
+
+    function simularSubida() {
+      if (estadoNodo2Caido) {
+        agregarLog('WARN', 'Reconectando NOD-0002 antes de iniciar carga...', 'log-warn');
+        restaurarVisualNodo2();
+      }
+      estadoArchivoSubido = true;
+      document.getElementById('subtitulo-cliente').textContent = 'Enviando reporte.pdf (2 fragmentos) por TCP:9000...';
+      document.getElementById('bus-c-n1').setAttribute('stroke', '#4ade80');
+      document.getElementById('bus-c-n2').setAttribute('stroke', '#38bdf8');
+
+      animarPaquete('paquete-datos-1', 330, 66, 175, 135, '#4ade80');
+      animarPaquete('paquete-datos-2', 430, 66, 585, 135, '#38bdf8');
+
+      agregarLog('2.1', 'Archivo "reporte.pdf" (4.2 MB) dividido en F1 y F2.', 'log-info');
+      agregarLog('HASH', 'SHA-256 F1: 9f86d081... | SHA-256 F2: 4b227777...', 'log-info');
+
+      setTimeout(() => {
+        pintarSlot('slot-n1-b1', 'txt-n1-b1-t', 'txt-n1-b1-h', '★ F1 · PRIMARIO (reporte.pdf)', 'SHA-256: 9f86d081... [OK]', '#4ade80', '#14532d', '#dcfce7');
+        pintarSlot('slot-n2-b1', 'txt-n2-b1-t', 'txt-n2-b1-h', '★ F2 · PRIMARIO (reporte.pdf)', 'SHA-256: 4b227777... [OK]', '#4ade80', '#14532d', '#dcfce7');
+
+        // Replicación cruzada
+        animarPaquete('paquete-datos-1', 305, 225, 455, 225, '#fbbf24');
+        animarPaquete('paquete-datos-2', 455, 240, 305, 240, '#fbbf24');
+
+        setTimeout(() => {
+          pintarSlot('slot-n1-b2', 'txt-n1-b2-t', 'txt-n1-b2-h', '⧉ F2 · RÉPLICA LOCAL', 'Sincronizado desde NOD-0002', '#38bdf8', '#172554', '#bae6fd');
+          pintarSlot('slot-n2-b2', 'txt-n2-b2-t', 'txt-n2-b2-h', '⧉ F1 · RÉPLICA LOCAL', 'Sincronizado desde NOD-0001', '#38bdf8', '#172554', '#bae6fd');
+
+          document.getElementById('barra-n1').style.width = '34%';
+          document.getElementById('pct-n1').textContent = '34% usado';
+          document.getElementById('barra-n2').style.width = '34%';
+          document.getElementById('pct-n2').textContent = '34% usado';
+          document.getElementById('subtitulo-cliente').textContent = 'Carga completada · Replicación simétrica verificada';
+          agregarLog('2.2', 'Replicación cruzada completada. Factor de replicación = 2.', 'log-ok');
+        }, 550);
+      }, 550);
     }
 
     function simularCaidaVivo() {
-      document.getElementById('vivo-nodo2').classList.add('caido');
-      document.getElementById('estado-n2').textContent = 'CAÍDO (TIMEOUT 3×5s)';
-      document.getElementById('estado-n2').style.color = '#f87171';
-      document.getElementById('titulo-n2').style.color = '#f87171';
+      if (!estadoArchivoSubido) {
+        simularSubida();
+        setTimeout(ejecutarCaida, 1300);
+        return;
+      }
+      ejecutarCaida();
+    }
 
-      document.getElementById('bloques-n1').innerHTML = `
-        <div class="bloque-chip chip-primario">F1 · Primario</div>
-        <div class="bloque-chip chip-primario">F2 · PROMOVIDO A PRIMARIO</div>`;
-      document.getElementById('log-vivo').innerHTML = `
-        ⚠️ <b>Subproceso 2.3</b> detectó caída de NOD-0002.<br/>
-        • Réplica <b>F2</b> en NOD-0001 promovida a primaria.<br/>
-        • Evento <code>EVT_RECUPERACION</code> registrado. El archivo sigue disponible.`;
+    function ejecutarCaida() {
+      estadoNodo2Caido = true;
+      document.getElementById('rect-srv-2').setAttribute('stroke', '#ef4444');
+      document.getElementById('rect-srv-2').setAttribute('fill', '#2a1219');
+      document.getElementById('led-srv-2').setAttribute('fill', '#ef4444');
+      document.getElementById('tit-srv-2').setAttribute('fill', '#f87171');
+      document.getElementById('tit-srv-2').textContent = 'NOD-0002 (DESCONECTADO)';
+      document.getElementById('est-srv-2').setAttribute('fill', '#fca5a5');
+      document.getElementById('est-srv-2').textContent = '✖ CAIDO_TIMEOUT (3 reintentos × 5s)';
+
+      document.getElementById('bus-n1-n2').setAttribute('stroke', '#ef4444');
+      document.getElementById('particula-latido').style.display = 'none';
+      document.getElementById('texto-latido').textContent = '✖ TIMEOUT 20s';
+      document.getElementById('texto-latido').setAttribute('fill', '#f87171');
+      document.getElementById('bus-c-n2').setAttribute('stroke', '#7f1d1d');
+
+      // Promoción de réplica en Nodo 1
+      pintarSlot('slot-n1-b2', 'txt-n1-b2-t', 'txt-n1-b2-h', '⚡ F2 · PROMOVIDO A PRIMARIO', 'Conmutación por fallo activa', '#fbbf24', '#78350f', '#fef3c7');
+
+      agregarLog('2.4.3', 'Timeout detectado en 192.168.1.11:9000 (3×5s sin latido).', 'log-alerta');
+      agregarLog('2.3.2', 'Réplica F2 en NOD-0001 promovida a COPIA PRIMARIA.', 'log-warn');
+      agregarLog('LOG', 'Evento EVT_RECUPERACION registrado en Registro_Inmutable.', 'log-ok');
+    }
+
+    function simularLecturaCliente() {
+      if (!estadoArchivoSubido) {
+        agregarLog('WARN', 'Primero sube "reporte.pdf" en el paso 1 para poder leerlo.', 'log-warn');
+        return;
+      }
+      document.getElementById('subtitulo-cliente').textContent = 'Descargando reporte.pdf...';
+      if (estadoNodo2Caido) {
+        animarPaquete('paquete-datos-1', 175, 135, 330, 66, '#fbbf24');
+        agregarLog('2.1', 'Cliente solicita "reporte.pdf" en MODO DEGRADADO.', 'log-info');
+        agregarLog('OK', 'F1 + F2 (promovido) entregados desde NOD-0001. Integridad 100%.', 'log-ok');
+        document.getElementById('subtitulo-cliente').textContent = 'Descarga exitosa desde NOD-0001 (Alta Disponibilidad)';
+      } else {
+        animarPaquete('paquete-datos-1', 175, 135, 330, 66, '#4ade80');
+        animarPaquete('paquete-datos-2', 585, 135, 430, 66, '#4ade80');
+        agregarLog('2.1', 'Lectura paralela: F1 desde NOD-0001 y F2 desde NOD-0002.', 'log-ok');
+        document.getElementById('subtitulo-cliente').textContent = 'Descarga paralela completada (2 nodos activos)';
+      }
+    }
+
+    function restaurarVisualNodo2() {
+      estadoNodo2Caido = false;
+      document.getElementById('rect-srv-2').setAttribute('stroke', '#4ade80');
+      document.getElementById('rect-srv-2').setAttribute('fill', '#131e38');
+      document.getElementById('led-srv-2').setAttribute('fill', '#4ade80');
+      document.getElementById('tit-srv-2').setAttribute('fill', '#ffffff');
+      document.getElementById('tit-srv-2').textContent = 'NOD-0002 (192.168.1.11)';
+      document.getElementById('est-srv-2').setAttribute('fill', '#86efac');
+      document.getElementById('est-srv-2').textContent = '● EN LÍNEA · Puerto TCP:9000';
+
+      document.getElementById('bus-n1-n2').setAttribute('stroke', '#38bdf8');
+      document.getElementById('particula-latido').style.display = 'block';
+      document.getElementById('texto-latido').textContent = '♥ Latido 10s · 12ms';
+      document.getElementById('texto-latido').setAttribute('fill', '#7dd3fc');
+      document.getElementById('bus-c-n2').setAttribute('stroke', '#38bdf8');
     }
 
     function simularRecuperacionVivo() {
-      simularSubida();
-      document.getElementById('log-vivo').innerHTML = `
-        🔄 <b>NOD-0002 reconectado.</b><br/>
-        • Subproceso 2.3 notificó al Subproceso 2.2.<br/>
-        • Bloques sincronizados y estado normal restaurado.`;
+      restaurarVisualNodo2();
+      if (estadoArchivoSubido) {
+        pintarSlot('slot-n1-b2', 'txt-n1-b2-t', 'txt-n1-b2-h', '⧉ F2 · RÉPLICA LOCAL', 'Sincronizado desde NOD-0002', '#38bdf8', '#172554', '#bae6fd');
+        animarPaquete('paquete-datos-1', 305, 225, 455, 225, '#4ade80');
+      }
+      agregarLog('2.3.1', 'Latido recibido desde NOD-0002. Estado = EN_LINEA.', 'log-ok');
+      agregarLog('2.2', 'Orden_evaluacion_o_recuperacion enviada: bloques resincronizados.', 'log-info');
     }
   </script>
 </body>
