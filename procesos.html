@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Administración Distribuida de Procesos · Simulador Avanzado</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Calibri, sans-serif;
+      background: radial-gradient(circle at top, #0f172a 0%, #060a14 100%);
+      color: #f1f5f9;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Barra superior */
+    header {
+      background: linear-gradient(90deg, #0f2547 0%, #1d4ed8 55%, #4c1d95 100%);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .marca h1 {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.4px;
+    }
+    .marca p {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .nav-escenas {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-nav {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+    .btn-nav:hover {
+      background: #1e293b;
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+    .btn-nav.activo {
+      background: #4c1d95;
+      border-color: #c084fc;
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(192, 132, 252, 0.45);
+    }
+
+    main {
+      flex: 1;
+      padding: 20px 26px;
+      max-width: 1380px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .escena { display: none; animation: aparecer 0.4s ease; }
+    .escena.activa { display: block; }
+    @keyframes aparecer {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .encabezado-escena {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 16px;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .encabezado-escena h2 { font-size: 21px; color: #ffffff; }
+    .etiqueta-bloque {
+      background: rgba(76, 29, 149, 0.65);
+      border: 1px solid #a855f7;
+      color: #e9d5ff;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+    .panel {
+      background: rgba(17, 25, 46, 0.92);
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    .panel h3 {
+      font-size: 13.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #38bdf8;
+    }
+
+    .fila-botones { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-accion {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-accion:hover { background: #334155; transform: translateY(-1px); }
+    .btn-accion.seleccionado { background: #0284c7; border-color: #7dd3fc; color: #ffffff; }
+    .btn-verde { background: #14532d; border-color: #4ade80; color: #dcfce7; }
+    .btn-verde:hover { background: #166534; }
+    .btn-rojo { background: #7f1d1d; border-color: #f87171; color: #fee2e2; }
+    .btn-rojo:hover { background: #991b1b; }
+    .btn-morado { background: #4c1d95; border-color: #c084fc; color: #f3e8ff; }
+    .btn-morado:hover { background: #5b21b6; }
+    .btn-ambar { background: #78350f; border-color: #fbbf24; color: #fef3c7; }
+    .btn-ambar:hover { background: #92400e; }
+
+    .tarjeta-concepto {
+      background: #18233c;
+      border-left: 4px solid #38bdf8;
+      padding: 12px 14px;
+      border-radius: 8px;
+      transition: all 0.25s;
+      cursor: pointer;
+    }
+    .tarjeta-concepto.resaltada {
+      background: #1e2f52;
+      border-left-color: #c084fc;
+      box-shadow: 0 0 16px rgba(192, 132, 252, 0.25);
+    }
+    .tarjeta-concepto h4 { font-size: 14.5px; color: #ffffff; margin-bottom: 4px; }
+    .tarjeta-concepto p { font-size: 13px; color: #cbd5e1; line-height: 1.45; }
+
+    /* Sub-pestañas Bloque 2 */
+    .sub-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .sub-tab {
+      background: #162038;
+      border: 1px solid #29385c;
+      color: #94a3b8;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sub-tab.activo { background: #6d28d9; border-color: #c084fc; color: #ffffff; }
+    .contenido-subtab { display: none; }
+    .contenido-subtab.activo { display: block; }
+
+    /* Tabla Diccionario de Datos */
+    .tabla-dd {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.2px;
+      margin-top: 4px;
+    }
+    .tabla-dd th, .tabla-dd td {
+      border: 1px solid #273659;
+      padding: 7px 10px;
+      text-align: left;
+    }
+    .tabla-dd th {
+      background: #1e293b;
+      color: #38bdf8;
+      font-weight: 700;
+    }
+    .tabla-dd tr:nth-child(even) td { background: rgba(15, 23, 42, 0.55); }
+
+    /* ================= SIMULADOR AVANZADO ESCENA 4 ================= */
+    .simulador-layout {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+    .canvas-simulador {
+      background: radial-gradient(circle at center, #111c36 0%, #070c18 100%);
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+    .linea-red-animada {
+      stroke-dasharray: 7 5;
+      animation: flujoRed 1s linear infinite;
+    }
+    @keyframes flujoRed {
+      to { stroke-dashoffset: -24; }
+    }
+    .pulso-led {
+      animation: parpadeoLed 1.4s infinite;
+    }
+    @keyframes parpadeoLed {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    .consola-kernel {
+      background: #050811;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 12px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 12px;
+      color: #a7f3d0;
+      height: 230px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .linea-log {
+      line-height: 1.4;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.5);
+      padding-bottom: 4px;
+    }
+    .log-hora { color: #64748b; }
+    .log-info { color: #38bdf8; }
+    .log-ok { color: #4ade80; }
+    .log-alerta { color: #f87171; font-weight: 700; }
+    .log-warn { color: #fbbf24; }
+
+    .telemetria-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .card-telemetria {
+      background: #0d1527;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .barra-fondo {
+      width: 100%;
+      height: 7px;
+      background: #1e293b;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+    .barra-relleno {
+      height: 100%;
+      background: linear-gradient(90deg, #0284c7, #a855f7);
+      transition: width 0.5s ease;
+    }
+
+    footer {
+      background: #0a1020;
+      border-top: 1px solid #1e293b;
+      padding: 8px 24px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #94a3b8;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    @media (max-width: 1024px) {
+      .grid-2, .simulador-layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="marca">
+      <h1>ADMINISTRACIÓN DISTRIBUIDA DE PROCESOS</h1>
+      <p>Facultad de Ingeniería · Jorge Díaz</p>
+    </div>
+    <nav class="nav-escenas">
+      <button class="btn-nav activo" onclick="cambiarEscena(0)">1. Procesos e Hilos (2.1–2.2)</button>
+      <button class="btn-nav" onclick="cambiarEscena(1)">2. Estados y Concurrencia (2.3–2.5)</button>
+      <button class="btn-nav" onclick="cambiarEscena(2)">3. Propuesta DFD (Niveles 0–2)</button>
+      <button class="btn-nav" onclick="cambiarEscena(3)">4. Simulador en Vivo</button>
+      <a href="index.html" class="btn-nav" style="text-decoration:none; background:#801828; border-color:#fda4af; color:#ffffff;">← Volver a DFS</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ==================== ESCENA 1: 2.1 PROCESOS Y 2.2 HILOS ==================== -->
+    <section class="escena activa" id="escena-0">
+      <div class="encabezado-escena">
+        <h2>1. Concepto, Estructura de Procesos e Hilos (Threads)</h2>
+        <span class="etiqueta-bloque">BLOQUE 4 + BLOQUE 2 · PUNTOS 2.1 Y 2.2</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Anatomía de un Proceso y Ejecución Multihilo</h3>
+          <div class="fila-botones">
+            <button class="btn-accion seleccionado" onclick="mostrarVistaP1('pcb', this)">2.1 Estructura y PCB</button>
+            <button class="btn-accion" onclick="mostrarVistaP1('hilos', this)">2.2 Proceso vs. Hilos (Threads)</button>
+          </div>
+
+          <svg id="svg-p1" viewBox="0 0 620 300" style="width:100%; background:#0b1222; border-radius:10px; border:1px solid #1e293b;">
+            <!-- Vista PCB -->
+            <g id="vista-pcb">
+              <rect x="45" y="30" width="230" height="240" rx="12" fill="#131e38" stroke="#38bdf8" stroke-width="2.5" />
+              <text x="160" y="56" text-anchor="middle" fill="#38bdf8" font-size="13.5" font-weight="700">Proceso en Memoria</text>
+
+              <rect x="65" y="72" width="190" height="40" rx="6" fill="#1e3a8a" stroke="#60a5fa" />
+              <text x="160" y="96" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">Código (Sección Texto)</text>
+
+              <rect x="65" y="122" width="190" height="40" rx="6" fill="#14532d" stroke="#4ade80" />
+              <text x="160" y="146" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">Datos y Heap (Variables)</text>
+
+              <rect x="65" y="172" width="190" height="40" rx="6" fill="#78350f" stroke="#fbbf24" />
+              <text x="160" y="196" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">Pila (Stack · Llamadas)</text>
+
+              <rect x="65" y="222" width="190" height="32" rx="6" fill="#3b0764" stroke="#c084fc" />
+              <text x="160" y="242" text-anchor="middle" fill="#e9d5ff" font-size="11.5" font-weight="700">E/S y Sockets TCP:9000</text>
+
+              <path d="M 275 150 L 340 150" stroke="#c084fc" stroke-width="2.5" class="linea-red-animada" />
+              <circle r="4.5" fill="#c084fc"><animateMotion dur="1.8s" repeatCount="indefinite" path="M 275 150 L 340 150" /></circle>
+
+              <rect x="340" y="55" width="235" height="190" rx="12" fill="#1e1b4b" stroke="#c084fc" stroke-width="2.5" />
+              <text x="457" y="83" text-anchor="middle" fill="#e9d5ff" font-size="13.5" font-weight="700">PCB (Bloque de Control)</text>
+              <text x="360" y="114" fill="#cbd5e1" font-size="12">• <b>PID:</b> 4012 (Nodo: NOD-0001)</text>
+              <text x="360" y="140" fill="#cbd5e1" font-size="12">• <b>Estado:</b> En Ejecución</text>
+              <text x="360" y="166" fill="#cbd5e1" font-size="12">• <b>Contador de Programa:</b> 0x004F</text>
+              <text x="360" y="192" fill="#cbd5e1" font-size="12">• <b>Prioridad:</b> Alta (Planificador)</text>
+              <text x="360" y="218" fill="#cbd5e1" font-size="12">• <b>Recursos:</b> Memoria + Red</text>
+            </g>
+
+            <!-- Vista Hilos -->
+            <g id="vista-hilos" style="display:none;">
+              <rect x="40" y="45" width="540" height="215" rx="14" fill="#131e38" stroke="#a855f7" stroke-width="2.5" />
+              <text x="310" y="72" text-anchor="middle" fill="#e9d5ff" font-size="14" font-weight="700">Un Solo Proceso Distribuido (Memoria y Código Compartidos)</text>
+
+              <rect x="70" y="90" width="480" height="36" rx="8" fill="#1e3a8a" stroke="#60a5fa" />
+              <text x="310" y="112" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">Recursos Compartidos: Código · Datos Globales · Archivos Abiertos</text>
+
+              <rect x="70" y="145" width="145" height="92" rx="10" fill="#14532d" stroke="#4ade80" stroke-width="2" />
+              <text x="142" y="170" text-anchor="middle" fill="#4ade80" font-size="12.5" font-weight="700">Hilo 1 (Receptor)</text>
+              <text x="142" y="191" text-anchor="middle" fill="#dcfce7" font-size="11">Pila y registros propios</text>
+              <text x="142" y="214" text-anchor="middle" fill="#86efac" font-size="10.5">● Escucha TCP:9000</text>
+
+              <rect x="237" y="145" width="145" height="92" rx="10" fill="#78350f" stroke="#fbbf24" stroke-width="2" />
+              <text x="310" y="170" text-anchor="middle" fill="#fbbf24" font-size="12.5" font-weight="700">Hilo 2 (Cálculo)</text>
+              <text x="310" y="191" text-anchor="middle" fill="#fef3c7" font-size="11">Pila y registros propios</text>
+              <text x="310" y="214" text-anchor="middle" fill="#fde68a" font-size="10.5">● Procesa tarea</text>
+
+              <rect x="405" y="145" width="145" height="92" rx="10" fill="#172554" stroke="#38bdf8" stroke-width="2" />
+              <text x="477" y="170" text-anchor="middle" fill="#38bdf8" font-size="12.5" font-weight="700">Hilo 3 (Latido)</text>
+              <text x="477" y="191" text-anchor="middle" fill="#bae6fd" font-size="11">Pila y registros propios</text>
+              <text x="477" y="214" text-anchor="middle" fill="#7dd3fc" font-size="10.5">● Heartbeat 10s</text>
+
+              <circle r="4.5" fill="#4ade80"><animateMotion dur="1.6s" repeatCount="indefinite" path="M 142 145 L 142 126" /></circle>
+              <circle r="4.5" fill="#fbbf24"><animateMotion dur="1.8s" repeatCount="indefinite" path="M 310 145 L 310 126" /></circle>
+              <circle r="4.5" fill="#38bdf8"><animateMotion dur="1.5s" repeatCount="indefinite" path="M 477 145 L 477 126" /></circle>
+            </g>
+          </svg>
+        </div>
+
+        <div class="panel">
+          <h3>Puntos Clave (Haz clic para resaltar)</h3>
+          <div class="tarjeta-concepto resaltada" onclick="resaltarTarjeta(this)">
+            <h4>1. ¿Qué es Administrar Procesos Distribuidos?</h4>
+            <p>Consiste en coordinar la creación, planificación, ejecución y comunicación de tareas repartidas entre varios nodos de red como si corrieran en un solo sistema.</p>
+          </div>
+          <div class="tarjeta-concepto" onclick="resaltarTarjeta(this)">
+            <h4>2. Estructura del Proceso y PCB (2.1)</h4>
+            <p>Un proceso es un programa en ejecución con su propio espacio de memoria. El Sistema Operativo guarda su identidad, estado y registros en el PCB (Bloque de Control de Proceso).</p>
+          </div>
+          <div class="tarjeta-concepto" onclick="resaltarTarjeta(this)">
+            <h4>3. Hilos o Threads (2.2)</h4>
+            <p>Son unidades ligeras de ejecución dentro de un mismo proceso. Comparten código y memoria, lo que permite atender red, cálculo y monitoreo al mismo tiempo con menor costo.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ESCENA 2: 2.3 ESTADOS, 2.4 INTERRUPCIONES, 2.5 CONCURRENCIA ==================== -->
+    <section class="escena" id="escena-1">
+      <div class="encabezado-escena">
+        <h2>2. Estados, Interrupciones y Concurrencia</h2>
+        <span class="etiqueta-bloque">BLOQUE 2 · PUNTOS 2.3, 2.4 Y 2.5</span>
+      </div>
+
+      <div class="sub-tabs">
+        <button class="sub-tab activo" onclick="cambiarSubTab(0, this)">2.3 Estados de los Procesos</button>
+        <button class="sub-tab" onclick="cambiarSubTab(1, this)">2.4 Interrupciones y Suspensiones</button>
+        <button class="sub-tab" onclick="cambiarSubTab(2, this)">2.5 Concurrencia</button>
+      </div>
+
+      <!-- 2.3 Estados -->
+      <div class="contenido-subtab activo" id="subtab-0">
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Ciclo de Vida Interactivo del Proceso (Haz clic para avanzar)</h3>
+            <div class="fila-botones">
+              <button class="btn-accion seleccionado" onclick="cambiarEstadoProceso('nuevo', this)">1. Nuevo</button>
+              <button class="btn-accion" onclick="cambiarEstadoProceso('listo', this)">2. Listo</button>
+              <button class="btn-accion btn-verde" onclick="cambiarEstadoProceso('ejecucion', this)">3. En Ejecución</button>
+              <button class="btn-accion btn-ambar" onclick="cambiarEstadoProceso('bloqueado', this)">4. Bloqueado / Espera</button>
+              <button class="btn-accion btn-rojo" onclick="cambiarEstadoProceso('terminado', this)">5. Terminado</button>
+            </div>
+            <svg viewBox="0 0 600 225" style="width:100%; background:#0b1222; border-radius:10px; border:1px solid #1e293b;">
+              <rect id="est-nuevo" x="20" y="75" width="95" height="54" rx="10" fill="#1e3a8a" stroke="#60a5fa" stroke-width="3" />
+              <text x="67" y="106" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">NUEVO</text>
+
+              <rect id="est-listo" x="150" y="75" width="95" height="54" rx="10" fill="#16213b" stroke="#334155" stroke-width="2" />
+              <text x="197" y="106" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">LISTO</text>
+
+              <rect id="est-ejecucion" x="285" y="75" width="110" height="54" rx="10" fill="#16213b" stroke="#334155" stroke-width="2" />
+              <text x="340" y="106" text-anchor="middle" fill="#cbd5e1" font-size="11.5" font-weight="700">EJECUCIÓN</text>
+
+              <rect id="est-terminado" x="445" y="75" width="120" height="54" rx="10" fill="#16213b" stroke="#334155" stroke-width="2" />
+              <text x="505" y="106" text-anchor="middle" fill="#cbd5e1" font-size="11.5" font-weight="700">TERMINADO</text>
+
+              <rect id="est-bloqueado" x="218" y="155" width="150" height="48" rx="10" fill="#16213b" stroke="#334155" stroke-width="2" />
+              <text x="293" y="184" text-anchor="middle" fill="#cbd5e1" font-size="11.5" font-weight="700">BLOQUEADO (E/S)</text>
+
+              <path d="M 115 102 L 150 102" stroke="#64748b" stroke-width="2" />
+              <path d="M 245 102 L 285 102" stroke="#64748b" stroke-width="2" />
+              <path d="M 395 102 L 445 102" stroke="#64748b" stroke-width="2" />
+              <path d="M 340 129 L 340 155" stroke="#fbbf24" stroke-width="2" />
+              <path d="M 218 179 L 197 179 L 197 129" stroke="#38bdf8" stroke-width="2" />
+            </svg>
+          </div>
+          <div class="panel">
+            <h3>Descripción del Estado Seleccionado</h3>
+            <div class="tarjeta-concepto resaltada" id="desc-estado">
+              <h4>1. Nuevo</h4>
+              <p>El proceso acaba de ser creado en el nodo, aún no entra a la cola del planificador de CPU y se está construyendo su PCB.</p>
+            </div>
+            <div class="tarjeta-concepto">
+              <h4>Transición en Sistemas Distribuidos</h4>
+              <p>Cuando un proceso está en <b>Bloqueado</b> esperando datos de otro nodo por red (TCP:9000), la CPU se libera para avanzar otros procesos listos.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2.4 Interrupciones y Suspensiones -->
+      <div class="contenido-subtab" id="subtab-1">
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Simulador de Interrupción vs. Suspensión</h3>
+            <div class="fila-botones">
+              <button class="btn-accion seleccionado" onclick="mostrarInterrupcion('int', this)">Interrupción (CPU)</button>
+              <button class="btn-accion" onclick="mostrarInterrupcion('susp', this)">Suspensión (Planificación)</button>
+            </div>
+            <div id="visual-int" style="background:#0b1222; padding:18px; border-radius:10px; border:1px solid #1e293b; min-height:175px;">
+              <p style="color:#fbbf24; font-weight:700; margin-bottom:10px;">⚡ Interrupción de Hardware / Red:</p>
+              <p style="font-size:13.5px; color:#e2e8f0; line-height:1.55;">
+                Una señal externa (como fin de quantum de reloj o llegada de un paquete de red) detiene temporalmente al proceso actual, guarda su contexto en el PCB y atiende el evento prioritario.
+              </p>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>¿Por qué son vitales en red?</h3>
+            <div class="tarjeta-concepto">
+              <h4>Interrupción</h4>
+              <p>Es inmediata y de corto plazo. Permite que el nodo reaccione a fallos, timeouts o mensajes entrantes sin congelarse.</p>
+            </div>
+            <div class="tarjeta-concepto resaltada">
+              <h4>Suspensión</h4>
+              <p>Saca temporalmente un proceso de memoria principal (swap/pausa) para aliviar sobrecarga o migrarlo hacia un nodo con más capacidad.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2.5 Concurrencia -->
+      <div class="contenido-subtab" id="subtab-2">
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Concurrencia: Múltiples Procesos Compartiendo Recursos</h3>
+            <svg viewBox="0 0 600 220" style="width:100%; background:#0b1222; border-radius:10px; border:1px solid #1e293b;">
+              <text x="30" y="38" fill="#94a3b8" font-size="11.5" font-weight="700">TIEMPO →</text>
+              <text x="30" y="82" fill="#4ade80" font-size="12" font-weight="700">Proceso A</text>
+              <rect x="115" y="65" width="90" height="26" rx="5" fill="#15803d" stroke="#4ade80" />
+              <rect x="295" y="65" width="95" height="26" rx="5" fill="#15803d" stroke="#4ade80" />
+              <rect x="475" y="65" width="90" height="26" rx="5" fill="#15803d" stroke="#4ade80" />
+
+              <text x="30" y="132" fill="#38bdf8" font-size="12" font-weight="700">Proceso B</text>
+              <rect x="205" y="115" width="90" height="26" rx="5" fill="#1d4ed8" stroke="#60a5fa" />
+              <rect x="390" y="115" width="85" height="26" rx="5" fill="#1d4ed8" stroke="#60a5fa" />
+
+              <text x="30" y="182" fill="#c084fc" font-size="12" font-weight="700">Proceso C</text>
+              <rect x="115" y="165" width="160" height="26" rx="5" fill="#4c1d95" stroke="#c084fc" />
+              <text x="195" y="182" text-anchor="middle" fill="#e9d5ff" font-size="10.5">(Corriendo en NOD-0002)</text>
+              <rect x="360" y="165" width="140" height="26" rx="5" fill="#4c1d95" stroke="#c084fc" />
+              <text x="430" y="182" text-anchor="middle" fill="#e9d5ff" font-size="10.5">(Paralelismo real)</text>
+            </svg>
+          </div>
+          <div class="panel">
+            <h3>Retos de la Concurrencia</h3>
+            <div class="tarjeta-concepto">
+              <h4>Condición de Carrera</h4>
+              <p>Ocurre si dos procesos modifican al mismo tiempo el mismo dato compartido sin sincronización (mutex o semáforos).</p>
+            </div>
+            <div class="tarjeta-concepto resaltada">
+              <h4>Interbloqueo (Deadlock)</h4>
+              <p>Dos procesos esperan eternamente un recurso que posee el otro. El coordinador distribuido debe detectar y liberar estos bloqueos.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ESCENA 3: PROPUESTA DFD + DICCIONARIO ==================== -->
+    <section class="escena" id="escena-2">
+      <div class="encabezado-escena">
+        <h2>3. Diseño DFD Propuesto: Administración Distribuida de Procesos</h2>
+        <span class="etiqueta-bloque">NIVELES 0, 1 Y 2 + DICCIONARIO DE DATOS</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Explora los Niveles del DFD Propuesto</h3>
+          <div class="fila-botones">
+            <button class="btn-accion seleccionado" onclick="cambiarNivelDFD(0, this)">Nivel 0 · Contexto</button>
+            <button class="btn-accion" onclick="cambiarNivelDFD(1, this)">Nivel 1 · Procesos Generales</button>
+            <button class="btn-accion" onclick="cambiarNivelDFD(2, this)">Nivel 2 · Subprocesos (2.1–2.4)</button>
+          </div>
+
+          <svg viewBox="0 0 640 300" style="width:100%; background:#0b1222; border-radius:10px; border:1px solid #1e293b;">
+            <!-- Nivel 0 -->
+            <g id="capa-p-0">
+              <rect x="25" y="110" width="120" height="70" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+              <text x="85" y="150" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="700">Cliente / App</text>
+
+              <ellipse cx="320" cy="145" rx="122" ry="70" fill="#3b0764" stroke="#c084fc" stroke-width="2.5" />
+              <text x="320" y="137" text-anchor="middle" fill="#e9d5ff" font-size="13" font-weight="800">PROCESO 0</text>
+              <text x="320" y="156" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="700">Gestor Distribuido</text>
+              <text x="320" y="173" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="700">de Procesos (GDP)</text>
+
+              <rect x="495" y="110" width="120" height="70" rx="8" fill="#1e293b" stroke="#4ade80" stroke-width="2" />
+              <text x="555" y="150" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="700">Nodos Ejecutores</text>
+
+              <path d="M 145 130 L 198 130" stroke="#38bdf8" stroke-width="2" />
+              <path d="M 198 160 L 145 160" stroke="#4ade80" stroke-width="2" />
+              <path d="M 442 130 L 495 130" stroke="#c084fc" stroke-width="2" />
+              <path d="M 495 160 L 442 160" stroke="#fbbf24" stroke-width="2" />
+              <circle r="4.5" fill="#38bdf8"><animateMotion dur="2s" repeatCount="indefinite" path="M 145 130 L 198 130" /></circle>
+              <circle r="4.5" fill="#c084fc"><animateMotion dur="2s" repeatCount="indefinite" path="M 442 130 L 495 130" /></circle>
+            </g>
+
+            <!-- Nivel 1 -->
+            <g id="capa-p-1" style="display:none;">
+              <ellipse cx="145" cy="95" rx="85" ry="46" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2" />
+              <text x="145" y="92" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">1.0 Recepción</text>
+              <text x="145" y="108" text-anchor="middle" fill="#93c5fd" font-size="10.5">de Tareas</text>
+
+              <ellipse cx="340" cy="95" rx="95" ry="46" fill="#3b0764" stroke="#c084fc" stroke-width="2.5" />
+              <text x="340" y="92" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">2.0 Planificador</text>
+              <text x="340" y="108" text-anchor="middle" fill="#e9d5ff" font-size="10.5">y Balanceo de Carga</text>
+
+              <ellipse cx="525" cy="95" rx="85" ry="46" fill="#14532d" stroke="#4ade80" stroke-width="2" />
+              <text x="525" y="92" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">3.0 Ejecución</text>
+              <text x="525" y="108" text-anchor="middle" fill="#86efac" font-size="10.5">y Resultados</text>
+
+              <path d="M 115 235 L 525 235 L 525 272 L 115 272 Z" fill="#0f172a" stroke="#64748b" stroke-width="2" />
+              <text x="320" y="258" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">Almacén de Estado: Tabla_PCB · Cola_Listos · Bitácora</text>
+
+              <path d="M 230 95 L 245 95" stroke="#38bdf8" stroke-width="2" />
+              <path d="M 435 95 L 440 95" stroke="#4ade80" stroke-width="2" />
+              <path d="M 340 141 L 340 235" stroke="#c084fc" stroke-width="2" />
+            </g>
+
+            <!-- Nivel 2 -->
+            <g id="capa-p-2" style="display:none;">
+              <ellipse cx="130" cy="78" rx="82" ry="40" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2" />
+              <text x="130" y="76" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">2.1 Despachador</text>
+              <text x="130" y="92" text-anchor="middle" fill="#93c5fd" font-size="10">(Crea PCB e Hilos)</text>
+
+              <ellipse cx="330" cy="78" rx="82" ry="40" fill="#78350f" stroke="#fbbf24" stroke-width="2" />
+              <text x="330" y="76" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">2.2 Balanceador</text>
+              <text x="330" y="92" text-anchor="middle" fill="#fde68a" font-size="10">(Mide CPU/RAM)</text>
+
+              <ellipse cx="520" cy="78" rx="85" ry="40" fill="#7f1d1d" stroke="#f87171" stroke-width="2" />
+              <text x="520" y="76" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">2.3 Migración</text>
+              <text x="520" y="92" text-anchor="middle" fill="#fca5a5" font-size="10">(Ante saturación/fallo)</text>
+
+              <ellipse cx="330" cy="180" rx="95" ry="38" fill="#0f766e" stroke="#2dd4bf" stroke-width="2" />
+              <text x="330" y="178" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">2.4 Sincronización</text>
+              <text x="330" y="194" text-anchor="middle" fill="#99f6e4" font-size="10">(Semáforos / TCP:9000)</text>
+
+              <path d="M 110 248 L 530 248 L 530 282 L 110 282 Z" fill="#0f172a" stroke="#64748b" stroke-width="2" />
+              <text x="320" y="270" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">Diccionario: Solicitud_Tarea · Registro_PCB · Orden_Migracion</text>
+
+              <path d="M 212 78 L 248 78" stroke="#4ade80" stroke-width="2" />
+              <path d="M 412 78 L 435 78" stroke="#fbbf24" stroke-width="2" />
+              <path d="M 485 114 L 395 150" stroke="#f87171" stroke-width="2" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="panel">
+          <h3>Diccionario de Datos Resumido</h3>
+          <table class="tabla-dd">
+            <thead>
+              <tr>
+                <th>Flujo de Datos</th>
+                <th>Origen → Destino</th>
+                <th>Campos Clave</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>Solicitud_Tarea</b></td>
+                <td>Cliente → 1.0</td>
+                <td>id_tarea, prioridad, num_hilos</td>
+              </tr>
+              <tr>
+                <td><b>Registro_PCB</b></td>
+                <td>2.1 → Tabla_PCB</td>
+                <td>PID, estado, nodo_asignado, pc</td>
+              </tr>
+              <tr>
+                <td><b>Metrica_Carga</b></td>
+                <td>Nodos → 2.2</td>
+                <td>id_nodo, cpu_pct, ram_libre</td>
+              </tr>
+              <tr>
+                <td><b>Orden_Migracion</b></td>
+                <td>2.3 → 2.4</td>
+                <td>PID, nodo_origen, nodo_destino</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="tarjeta-concepto resaltada" id="desc-dfd-p">
+            <h4>Nivel 0: Contexto</h4>
+            <p>El Gestor Distribuido de Procesos (GDP) recibe solicitudes de ejecución del Cliente y las reparte hacia los Nodos Ejecutores de forma transparente.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ESCENA 4: SIMULADOR EN VIVO ==================== -->
+    <section class="escena" id="escena-3">
+      <div class="encabezado-escena">
+        <h2>4. Simulador en Vivo: Balanceo, Concurrencia y Migración de Procesos</h2>
+        <span class="etiqueta-bloque">CLÚSTER SIMÉTRICO EN TIEMPO REAL · TCP:9000</span>
+      </div>
+
+      <div class="panel">
+        <div class="fila-botones">
+          <button class="btn-accion btn-verde" onclick="lanzarTarea()">1. Enviar Proceso (3 Hilos)</button>
+          <button class="btn-accion btn-ambar" onclick="interrumpirProceso()">2. Generar Interrupción (E/S)</button>
+          <button class="btn-accion btn-morado" onclick="migrarProceso()">3. Migrar Proceso a NOD-0002</button>
+          <button class="btn-accion btn-rojo" onclick="terminarProcesos()">4. Finalizar y Liberar CPU</button>
+        </div>
+
+        <div class="simulador-layout">
+          <div class="canvas-simulador">
+            <svg viewBox="0 0 760 355" style="width:100%; height:100%;">
+              <rect x="265" y="12" width="230" height="54" rx="10" fill="#1e293b" stroke="#c084fc" stroke-width="2" />
+              <text x="380" y="35" text-anchor="middle" fill="#e9d5ff" font-size="13" font-weight="700">Planificador / Balanceador 2.2</text>
+              <text id="sub-planificador" x="380" y="53" text-anchor="middle" fill="#cbd5e1" font-size="11">Cola de listos vacía · Esperando procesos</text>
+
+              <path d="M 330 66 L 175 135" stroke="#38bdf8" stroke-width="2.5" class="linea-red-animada" />
+              <path d="M 430 66 L 585 135" stroke="#a855f7" stroke-width="2.5" class="linea-red-animada" />
+              <path d="M 305 225 L 455 225" stroke="#4ade80" stroke-width="2.5" class="linea-red-animada" />
+              <text x="380" y="212" text-anchor="middle" fill="#86efac" font-size="10.5" font-weight="700">IPC / Migración TCP:9000</text>
+
+              <circle id="paq-p1" r="6" fill="#4ade80" style="display:none;" />
+
+              <!-- NOD-0001 -->
+              <rect x="35" y="138" width="270" height="195" rx="14" fill="#131e38" stroke="#38bdf8" stroke-width="2.5" />
+              <circle cx="58" cy="162" r="6" fill="#4ade80" class="pulso-led" />
+              <text x="72" y="166" fill="#fff" font-size="14" font-weight="700">NOD-0001 (192.168.1.10)</text>
+              <rect id="proc-n1" x="52" y="190" width="236" height="122" rx="8" fill="#0b1222" stroke="#334155" stroke-dasharray="4 3" />
+              <text id="txt-p1-t" x="64" y="220" fill="#64748b" font-size="12" font-weight="700">CPU Libre (Inactivo)</text>
+              <text id="txt-p1-s" x="64" y="246" fill="#475569" font-size="11">Estado: --</text>
+              <text id="txt-p1-h" x="64" y="272" fill="#475569" font-size="11">Hilos activos: 0</text>
+
+              <!-- NOD-0002 -->
+              <rect x="455" y="138" width="270" height="195" rx="14" fill="#131e38" stroke="#a855f7" stroke-width="2.5" />
+              <circle cx="478" cy="162" r="6" fill="#4ade80" class="pulso-led" />
+              <text x="492" y="166" fill="#fff" font-size="14" font-weight="700">NOD-0002 (192.168.1.11)</text>
+              <rect id="proc-n2" x="472" y="190" width="236" height="122" rx="8" fill="#0b1222" stroke="#334155" stroke-dasharray="4 3" />
+              <text id="txt-p2-t" x="484" y="220" fill="#64748b" font-size="12" font-weight="700">CPU Libre (Inactivo)</text>
+              <text id="txt-p2-s" x="484" y="246" fill="#475569" font-size="11">Estado: --</text>
+              <text id="txt-p2-h" x="484" y="272" fill="#475569" font-size="11">Hilos activos: 0</text>
+            </svg>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="telemetria-grid">
+              <div class="card-telemetria">
+                <div style="display:flex; justify-content:space-between; font-size:11.5px;">
+                  <span style="color:#94a3b8; font-weight:700;">CPU NOD-0001</span>
+                  <span id="cpu-n1" style="color:#38bdf8; font-weight:700;">12%</span>
+                </div>
+                <div class="barra-fondo"><div id="barra-cpu-1" class="barra-relleno" style="width:12%;"></div></div>
+              </div>
+              <div class="card-telemetria">
+                <div style="display:flex; justify-content:space-between; font-size:11.5px;">
+                  <span style="color:#94a3b8; font-weight:700;">CPU NOD-0002</span>
+                  <span id="cpu-n2" style="color:#a855f7; font-weight:700;">10%</span>
+                </div>
+                <div class="barra-fondo"><div id="barra-cpu-2" class="barra-relleno" style="width:10%;"></div></div>
+              </div>
+            </div>
+
+            <div style="font-size:12px; font-weight:700; color:#c084fc; text-transform:uppercase; letter-spacing:0.5px;">
+              📟 Bitácora del Planificador Distribuido
+            </div>
+            <div class="consola-kernel" id="consola-proc">
+              <div class="linea-log"><span class="log-hora">[INIT]</span> <span class="log-info">Planificador distribuido activo (2 nodos).</span></div>
+              <div class="linea-log"><span class="log-hora">[WAIT]</span> Presiona "1. Enviar Proceso" para iniciar la simulación.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>💡 Usa las flechas del teclado <b>←</b> y <b>→</b> o los botones superiores para navegar</span>
+    <span>Video 2 · Administración Distribuida de Procesos</span>
+  </footer>
+
+  <script>
+    let escenaActual = 0;
+    const totalEscenas = 4;
+
+    function cambiarEscena(indice) {
+      escenaActual = indice;
+      document.querySelectorAll('.escena').forEach((el, i) => el.classList.toggle('activa', i === indice));
+      document.querySelectorAll('.btn-nav').forEach((btn, i) => {
+        if (btn.tagName === 'BUTTON') btn.classList.toggle('activo', i === indice);
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') cambiarEscena((escenaActual + 1) % totalEscenas);
+      if (e.key === 'ArrowLeft') cambiarEscena((escenaActual - 1 + totalEscenas) % totalEscenas);
+    });
+
+    function resaltarTarjeta(el) {
+      el.parentElement.querySelectorAll('.tarjeta-concepto').forEach(t => t.classList.remove('resaltada'));
+      el.classList.add('resaltada');
+    }
+
+    function mostrarVistaP1(tipo, btn) {
+      btn.parentElement.querySelectorAll('.btn-accion').forEach(b => b.classList.remove('seleccionado'));
+      btn.classList.add('seleccionado');
+      document.getElementById('vista-pcb').style.display = tipo === 'pcb' ? 'block' : 'none';
+      document.getElementById('vista-hilos').style.display = tipo === 'hilos' ? 'block' : 'none';
+    }
+
+    function cambiarSubTab(idx, btn) {
+      document.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('activo'));
+      btn.classList.add('activo');
+      document.querySelectorAll('.contenido-subtab').forEach((c, i) => c.classList.toggle('activo', i === idx));
+    }
+
+    const estadosInfo = {
+      nuevo: ['1. Nuevo', 'El proceso acaba de ser creado en el nodo, aún no entra a la cola de CPU y se construye su PCB.'],
+      listo: ['2. Listo', 'El proceso tiene todo lo necesario en memoria y espera su turno en la cola del planificador.'],
+      ejecucion: ['3. En Ejecución', 'Las instrucciones del proceso están corriendo actualmente en la CPU del nodo asignado.'],
+      bloqueado: ['4. Bloqueado / Espera', 'El proceso espera una operación de E/S o respuesta de red antes de volver a la cola de listos.'],
+      terminado: ['5. Terminado', 'Concluyó su ejecución, devuelve el resultado y libera la memoria, hilos y su registro PCB.']
+    };
+
+    function cambiarEstadoProceso(est, btn) {
+      btn.parentElement.querySelectorAll('.btn-accion').forEach(b => b.classList.remove('seleccionado'));
+      btn.classList.add('seleccionado');
+      Object.keys(estadosInfo).forEach(k => {
+        const el = document.getElementById('est-' + k);
+        el.setAttribute('fill', k === est ? (est === 'terminado' ? '#7f1d1d' : est === 'bloqueado' ? '#78350f' : est === 'ejecucion' ? '#14532d' : '#1e3a8a') : '#16213b');
+        el.setAttribute('stroke', k === est ? '#38bdf8' : '#334155');
+        el.setAttribute('stroke-width', k === est ? '3' : '2');
+      });
+      document.getElementById('desc-estado').innerHTML = `<h4>${estadosInfo[est][0]}</h4><p>${estadosInfo[est][1]}</p>`;
+    }
+
+    function mostrarInterrupcion(tipo, btn) {
+      btn.parentElement.querySelectorAll('.btn-accion').forEach(b => b.classList.remove('seleccionado'));
+      btn.classList.add('seleccionado');
+      const div = document.getElementById('visual-int');
+      if (tipo === 'int') {
+        div.innerHTML = `<p style="color:#fbbf24; font-weight:700; margin-bottom:10px;">⚡ Interrupción de Hardware / Red:</p><p style="font-size:13.5px; color:#e2e8f0; line-height:1.55;">Una señal externa (fin de quantum de reloj o llegada de un paquete TCP) detiene temporalmente al proceso actual, guarda su contexto en el PCB y atiende el evento prioritario.</p>`;
+      } else {
+        div.innerHTML = `<p style="color:#c084fc; font-weight:700; margin-bottom:10px;">⏸️ Suspensión de Proceso:</p><p style="font-size:13.5px; color:#e2e8f0; line-height:1.55;">El planificador pausa un proceso y retira temporalmente su contexto de memoria principal para reducir carga, evitar saturación o prepararlo para migrarlo a otro nodo.</p>`;
+      }
+    }
+
+    const dfdTexts = [
+      ['Nivel 0: Contexto', 'El Gestor Distribuido de Procesos (GDP) recibe solicitudes de ejecución del Cliente y las reparte hacia los Nodos Ejecutores de forma transparente.'],
+      ['Nivel 1: Procesos Generales', 'Separa la recepción de tareas (1.0), la planificación y balanceo de carga (2.0) y la ejecución con retorno de resultados (3.0).'],
+      ['Nivel 2: Subprocesos (2.1 a 2.4)', '2.1 crea el PCB e hilos, 2.2 balancea carga según CPU/RAM, 2.3 migra procesos saturados y 2.4 sincroniza mediante semáforos y sockets TCP:9000.']
+    ];
+    function cambiarNivelDFD(nivel, btn) {
+      btn.parentElement.querySelectorAll('.btn-accion').forEach(b => b.classList.remove('seleccionado'));
+      btn.classList.add('seleccionado');
+      [0, 1, 2].forEach(n => document.getElementById('capa-p-' + n).style.display = n === nivel ? 'block' : 'none');
+      document.getElementById('desc-dfd-p').innerHTML = `<h4>${dfdTexts[nivel][0]}</h4><p>${dfdTexts[nivel][1]}</p>`;
+    }
+
+    /* Simulador En Vivo */
+    function logProc(tag, msg, cls = 'log-info') {
+      const c = document.getElementById('consola-proc');
+      const hora = new Date().toTimeString().split(' ')[0];
+      const d = document.createElement('div');
+      d.className = 'linea-log';
+      d.innerHTML = `<span class="log-hora">[${hora}] [${tag}]</span> <span class="${cls}">${msg}</span>`;
+      c.appendChild(d);
+      c.scrollTop = c.scrollHeight;
+    }
+
+    function animarPaqueteP(x1, y1, x2, y2, color) {
+      const c = document.getElementById('paq-p1');
+      c.setAttribute('fill', color);
+      c.style.display = 'block';
+      let t = 0;
+      const iv = setInterval(() => {
+        t += 0.05;
+        if (t >= 1) { clearInterval(iv); c.style.display = 'none'; }
+        else { c.setAttribute('cx', x1 + (x2 - x1) * t); c.setAttribute('cy', y1 + (y2 - y1) * t); }
+      }, 24);
+    }
+
+    function lanzarTarea() {
+      animarPaqueteP(330, 66, 175, 135, '#4ade80');
+      document.getElementById('proc-n1').setAttribute('stroke', '#4ade80');
+      document.getElementById('proc-n1').setAttribute('fill', '#14532d');
+      document.getElementById('txt-p1-t').textContent = 'PID 4012 · Tarea_Analisis';
+      document.getElementById('txt-p1-t').setAttribute('fill', '#dcfce7');
+      document.getElementById('txt-p1-s').textContent = 'Estado: EN EJECUCIÓN';
+      document.getElementById('txt-p1-h').textContent = 'Hilos activos: 3 (Red, Cálculo, Log)';
+      document.getElementById('barra-cpu-1').style.width = '78%';
+      document.getElementById('cpu-n1').textContent = '78%';
+      document.getElementById('sub-planificador').textContent = 'PID 4012 ejecutándose en NOD-0001 (3 hilos)';
+      logProc('2.1', 'PCB creado para PID 4012 con 3 hilos en NOD-0001.', 'log-ok');
+    }
+
+    function interrumpirProceso() {
+      document.getElementById('proc-n1').setAttribute('stroke', '#fbbf24');
+      document.getElementById('proc-n1').setAttribute('fill', '#78350f');
+      document.getElementById('txt-p1-s').textContent = 'Estado: BLOQUEADO (Interrupción E/S)';
+      logProc('INT', 'Interrupción de E/S en PID 4012. Contexto guardado en PCB.', 'log-warn');
+    }
+
+    function migrarProceso() {
+      animarPaqueteP(305, 225, 455, 225, '#c084fc');
+      document.getElementById('proc-n1').setAttribute('stroke', '#334155');
+      document.getElementById('proc-n1').setAttribute('fill', '#0b1222');
+      document.getElementById('txt-p1-t').textContent = 'CPU Libre (Migrado)';
+      document.getElementById('txt-p1-s').textContent = 'Estado: --';
+      document.getElementById('txt-p1-h').textContent = 'Hilos activos: 0';
+      document.getElementById('barra-cpu-1').style.width = '12%';
+      document.getElementById('cpu-n1').textContent = '12%';
+
+      document.getElementById('proc-n2').setAttribute('stroke', '#c084fc');
+      document.getElementById('proc-n2').setAttribute('fill', '#3b0764');
+      document.getElementById('txt-p2-t').textContent = 'PID 4012 · Tarea_Analisis';
+      document.getElementById('txt-p2-t').setAttribute('fill', '#f3e8ff');
+      document.getElementById('txt-p2-s').textContent = 'Estado: EN EJECUCIÓN (Migrado)';
+      document.getElementById('txt-p2-h').textContent = 'Hilos activos: 3 (Sincronizados)';
+      document.getElementById('barra-cpu-2').style.width = '54%';
+      document.getElementById('cpu-n2').textContent = '54%';
+      document.getElementById('sub-planificador').textContent = 'Migración completada → NOD-0002';
+      logProc('2.3', 'Orden_Migracion: PID 4012 transferido a NOD-0002.', 'log-ok');
+    }
+
+    function terminarProcesos() {
+      ['1', '2'].forEach(n => {
+        document.getElementById('proc-n' + n).setAttribute('stroke', '#334155');
+        document.getElementById('proc-n' + n).setAttribute('fill', '#0b1222');
+        document.getElementById('txt-p' + n + '-t').textContent = 'CPU Libre (Inactivo)';
+        document.getElementById('txt-p' + n + '-t').setAttribute('fill', '#64748b');
+        document.getElementById('txt-p' + n + '-s').textContent = 'Estado: TERMINADO';
+        document.getElementById('txt-p' + n + '-h').textContent = 'Hilos activos: 0';
+      });
+      document.getElementById('barra-cpu-1').style.width = '12%';
+      document.getElementById('cpu-n1').textContent = '12%';
+      document.getElementById('barra-cpu-2').style.width = '10%';
+      document.getElementById('cpu-n2').textContent = '10%';
+      document.getElementById('sub-planificador').textContent = 'Ejecución finalizada · Recursos liberados';
+      logProc('3.0', 'PID 4012 finalizado. Memoria, hilos y PCB liberados.', 'log-info');
+    }
+  </script>
+</body>
+</html>
