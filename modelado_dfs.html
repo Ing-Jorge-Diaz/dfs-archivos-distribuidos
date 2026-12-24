@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modelado del Diseño DFS · DFD, Diccionario de Datos y EFP</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Calibri, sans-serif;
+      background: radial-gradient(circle at top, #0f172a 0%, #060a14 100%);
+      color: #f1f5f9;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Barra superior */
+    header {
+      background: linear-gradient(90deg, #0f2547 0%, #0f766e 60%, #115e59 100%);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(45, 212, 191, 0.3);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .marca h1 {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.4px;
+    }
+    .marca p {
+      font-size: 12px;
+      color: #ccfbf1;
+      margin-top: 2px;
+    }
+
+    .nav-escenas {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-nav {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+    .btn-nav:hover {
+      background: #1e293b;
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+    .btn-nav.activo {
+      background: #0d9488;
+      border-color: #99f6e4;
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(45, 212, 191, 0.45);
+    }
+
+    main {
+      flex: 1;
+      padding: 20px 26px;
+      max-width: 1380px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .escena { display: none; animation: aparecer 0.35s ease; }
+    .escena.activa { display: block; }
+    @keyframes aparecer {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .encabezado-escena {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 16px;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .encabezado-escena h2 { font-size: 21px; color: #ffffff; }
+    .etiqueta-bloque {
+      background: rgba(15, 118, 110, 0.45);
+      border: 1px solid #2dd4bf;
+      color: #99f6e4;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+    .panel {
+      background: rgba(17, 25, 46, 0.92);
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    .panel h3 {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #2dd4bf;
+    }
+
+    .fila-botones { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-accion {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-accion:hover { background: #334155; transform: translateY(-1px); }
+    .btn-accion.seleccionado { background: #0d9488; border-color: #99f6e4; color: #ffffff; }
+    .btn-verde { background: #14532d; border-color: #4ade80; color: #dcfce7; }
+    .btn-verde:hover { background: #166534; }
+
+    /* Tarjetas ultra-cortas (guía visual sin muros de texto) */
+    .tarjeta-guia {
+      background: #16213b;
+      border-left: 4px solid #2dd4bf;
+      padding: 11px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tarjeta-guia.resaltada {
+      background: #1a2d4c;
+      border-left-color: #fbbf24;
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.2);
+    }
+    .tarjeta-guia h4 {
+      font-size: 14px;
+      color: #ffffff;
+      margin-bottom: 3px;
+    }
+    .tarjeta-guia p {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      line-height: 1.4;
+    }
+
+    /* Tabla Diccionario de Datos */
+    .tabla-dd {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .tabla-dd th, .tabla-dd td {
+      border: 1px solid #273659;
+      padding: 9px 10px;
+      text-align: left;
+    }
+    .tabla-dd th {
+      background: #0f2547;
+      color: #5eead4;
+      font-weight: 700;
+    }
+    .tabla-dd tr:nth-child(even) td { background: rgba(15, 23, 42, 0.6); }
+    .tabla-dd tr:hover td { background: rgba(13, 148, 136, 0.18); cursor: pointer; }
+    .codigo-inline {
+      font-family: 'Consolas', monospace;
+      color: #fbbf24;
+      font-size: 12px;
+    }
+
+    /* Bloque de Especificación Funcional (EFP) */
+    .caja-efp {
+      background: #050811;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 14px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 13px;
+      line-height: 1.75;
+    }
+    .linea-efp {
+      padding: 3px 8px;
+      border-radius: 5px;
+      color: #cbd5e1;
+      transition: all 0.25s;
+    }
+    .linea-efp.activa-traza {
+      background: rgba(13, 148, 136, 0.35);
+      border-left: 3px solid #2dd4bf;
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .kw { color: #38bdf8; font-weight: 700; }
+    .fn { color: #4ade80; }
+    .var { color: #fbbf24; }
+
+    .linea-animada {
+      stroke-dasharray: 6 4;
+      animation: flujoLinea 1.1s linear infinite;
+    }
+    @keyframes flujoLinea {
+      to { stroke-dashoffset: -20; }
+    }
+
+    footer {
+      background: #0a1020;
+      border-top: 1px solid #1e293b;
+      padding: 8px 24px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #94a3b8;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    @media (max-width: 1024px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="marca">
+      <h1>MODELADO DEL DISEÑO · SISTEMA DE ARCHIVOS DISTRIBUIDOS (DFS)</h1>
+      <p>Facultad de Ingeniería · Jorge Díaz · Metodología Estructurada</p>
+    </div>
+    <nav class="nav-escenas">
+      <button class="btn-nav activo" onclick="cambiarEscena(0)">1. DFD Contexto y Flujos</button>
+      <button class="btn-nav" onclick="cambiarEscena(1)">2. DFD Niveles Interiores</button>
+      <button class="btn-nav" onclick="cambiarEscena(2)">3. Diccionario de Datos</button>
+      <button class="btn-nav" onclick="cambiarEscena(3)">4. Especificación Funcional (EFP)</button>
+      <a href="index.html" class="btn-nav" style="text-decoration:none; background:#801828; border-color:#fda4af; color:#ffffff;">← Volver a DFS</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ==================== ESCENA 1: DFD CONTEXTO Y FLUJOS ==================== -->
+    <section class="escena activa" id="escena-0">
+      <div class="encabezado-escena">
+        <h2>1. Diagrama de Flujo de Datos: Nivel de Contexto y Flujos</h2>
+        <span class="etiqueta-bloque">PASO 1 DEL DISEÑO · NIVEL 0</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Nivel de Contexto (Proceso 0 y Entidades Externas)</h3>
+          <div class="fila-botones">
+            <button class="btn-accion seleccionado" onclick="resaltarFlujos('todos', this)">Ver Todos los Flujos</button>
+            <button class="btn-accion" onclick="resaltarFlujos('entradas', this)">Solo Entradas →</button>
+            <button class="btn-accion" onclick="resaltarFlujos('salidas', this)">← Solo Salidas</button>
+          </div>
+
+          <svg viewBox="0 0 640 310" style="width:100%; background:#0b1222; border-radius:10px; border:1px solid #1e293b;">
+            <!-- Entidades Externas -->
+            <rect x="20" y="95" width="125" height="76" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2.2" />
+            <text x="82" y="128" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">Usuario Final</text>
+            <text x="82" y="148" text-anchor="middle" fill="#93c5fd" font-size="10.5">(Entidad Externa)</text>
+
+            <rect x="495" y="95" width="125" height="76" rx="8" fill="#1e293b" stroke="#c084fc" stroke-width="2.2" />
+            <text x="557" y="128" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">Administrador</text>
+            <text x="557" y="148" text-anchor="middle" fill="#e9d5ff" font-size="10.5">(Entidad Externa)</text>
+
+            <!-- Proceso 0 -->
+            <ellipse cx="320" cy="133" rx="108" ry="66" fill="#134e4a" stroke="#2dd4bf" stroke-width="2.8" />
+            <text x="320" y="120" text-anchor="middle" fill="#5eead4" font-size="12.5" font-weight="800">PROCESO 0</text>
+            <text x="320" y="140" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">Sistema de Archivos</text>
+            <text x="320" y="158" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">Distribuidos (DFS)</text>
+
+            <!-- Almacén de Datos Global -->
+            <path d="M 180 250 L 460 250 M 180 286 L 460 286" stroke="#fbbf24" stroke-width="2.5" />
+            <rect x="180" y="252" width="280" height="32" fill="#0f172a" />
+            <text x="320" y="272" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">D1 · Almacén Lógico Distribuido</text>
+
+            <!-- Flujos de Entrada -->
+            <g id="flujos-entrada">
+              <path d="M 145 115 L 214 115" stroke="#4ade80" stroke-width="2.5" class="linea-animada" />
+              <text x="179" y="106" text-anchor="middle" fill="#86efac" font-size="9.5" font-weight="700">Solicitud_Archivo</text>
+              <circle r="4.5" fill="#4ade80"><animateMotion dur="2s" repeatCount="indefinite" path="M 145 115 L 214 115" /></circle>
+
+              <path d="M 495 115 L 426 115" stroke="#c084fc" stroke-width="2.5" class="linea-animada" />
+              <text x="460" y="106" text-anchor="middle" fill="#e9d5ff" font-size="9.5" font-weight="700">Orden_Control</text>
+              <circle r="4.5" fill="#c084fc"><animateMotion dur="2.2s" repeatCount="indefinite" path="M 495 115 L 426 115" /></circle>
+
+              <path d="M 305 199 L 305 250" stroke="#fbbf24" stroke-width="2.2" />
+              <text x="262" y="230" text-anchor="middle" fill="#fde68a" font-size="9.5">Escritura / Log</text>
+            </g>
+
+            <!-- Flujos de Salida -->
+            <g id="flujos-salida">
+              <path d="M 214 152 L 145 152" stroke="#38bdf8" stroke-width="2.5" class="linea-animada" />
+              <text x="179" y="168" text-anchor="middle" fill="#7dd3fc" font-size="9.5" font-weight="700">Respuesta_Archivo</text>
+              <circle r="4.5" fill="#38bdf8"><animateMotion dur="2s" repeatCount="indefinite" path="M 214 152 L 145 152" /></circle>
+
+              <path d="M 426 152 L 495 152" stroke="#38bdf8" stroke-width="2.5" class="linea-animada" />
+              <text x="460" y="168" text-anchor="middle" fill="#7dd3fc" font-size="9.5" font-weight="700">Reporte_Salud</text>
+              <circle r="4.5" fill="#38bdf8"><animateMotion dur="2.2s" repeatCount="indefinite" path="M 426 152 L 495 152" /></circle>
+
+              <path d="M 335 250 L 335 199" stroke="#2dd4bf" stroke-width="2.2" />
+              <text x="380" y="230" text-anchor="middle" fill="#99f6e4" font-size="9.5">Consulta Catálogo</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="panel">
+          <h3>Guía de Explicación (Conceptos Clave)</h3>
+          <div class="tarjeta-guia resaltada" onclick="resaltarGuia(this)">
+            <h4>¿Qué define el Nivel de Contexto?</h4>
+            <p>Delimita el alcance del DFS como sistema pasivo que solo actúa ante estímulos externos.</p>
+          </div>
+          <div class="tarjeta-guia" onclick="resaltarGuia(this)">
+            <h4>Concepto de Flujo de Datos</h4>
+            <p>Representa paquetes de información en movimiento (peticiones, bloques, metadatos).</p>
+          </div>
+          <div class="tarjeta-guia" onclick="resaltarGuia(this)">
+            <h4>Conservación de Evidencia (Almacén D1)</h4>
+            <p>Todo flujo entrante relevante deja registro en el almacén lógico para futuras consultas.</p>
+          </div>
+          <div class="tarjeta-guia" onclick="resaltarGuia(this)">
+            <h4>Balanceo entre Niveles</h4>
+            <p>Las flechas del Nivel 0 deben conservarse intactas al descomponer el interior.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ESCENA 2: DFD NIVELES INTERIORES ==================== -->
+    <section class="escena" id="escena-1">
+      <div class="encabezado-escena">
+        <h2>2. Descomposición Top-Down: Niveles Interiores del DFD</h2>
+        <span class="etiqueta-bloque">PASO 2 DEL DISEÑO · NIVELES 1, 2 Y ELEMENTAL</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Abrir la "Tapa" del Sistema por Niveles</h3>
+          <div class="fila-botones">
+            <button class="btn-accion seleccionado" onclick="cambiarNivelInterno(1, this)">Nivel 1 · Procesos (1.0–3.0)</button>
+            <button class="btn-accion" onclick="cambiarNivelInterno(2, this)">Nivel 2 · Núcleo (2.1–2.4)</button>
+            <button class="btn-accion" onclick="cambiarNivelInterno(3, this)">Nivel 3 · Elementales (2.3.1–2.3.3)</button>
+          </div>
+
+          <svg viewBox="0 0 640 310" style="width:100%; background:#0b1222; border-radius:10px; border:1px solid #1e293b;">
+            <!-- Nivel 1 -->
+            <g id="dfd-int-1">
+              <ellipse cx="120" cy="100" rx="82" ry="48" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2.2" />
+              <text x="120" y="96" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">1.0 Gestión</text>
+              <text x="120" y="113" text-anchor="middle" fill="#93c5fd" font-size="10.5">Sesión / Usuario</text>
+
+              <ellipse cx="325" cy="100" rx="92" ry="48" fill="#134e4a" stroke="#2dd4bf" stroke-width="2.5" />
+              <text x="325" y="96" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">2.0 Núcleo DFS</text>
+              <text x="325" y="113" text-anchor="middle" fill="#99f6e4" font-size="10.5">Archivos y Salud</text>
+
+              <ellipse cx="525" cy="100" rx="82" ry="48" fill="#3b0764" stroke="#c084fc" stroke-width="2.2" />
+              <text x="525" y="96" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">3.0 Control</text>
+              <text x="525" y="113" text-anchor="middle" fill="#e9d5ff" font-size="10.5">Administración</text>
+
+              <path d="M 202 100 L 233 100" stroke="#4ade80" stroke-width="2.2" class="linea-animada" />
+              <path d="M 443 100 L 417 100" stroke="#c084fc" stroke-width="2.2" class="linea-animada" />
+              <path d="M 325 148 L 325 235" stroke="#fbbf24" stroke-width="2.2" />
+
+              <path d="M 110 235 L 530 235 M 110 272 L 530 272" stroke="#fbbf24" stroke-width="2.2" />
+              <text x="320" y="258" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">D1 · Catálogo Global y Registro Inmutable</text>
+            </g>
+
+            <!-- Nivel 2 -->
+            <g id="dfd-int-2" style="display:none;">
+              <ellipse cx="120" cy="82" rx="78" ry="40" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2" />
+              <text x="120" y="79" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">2.1 Fragmentación</text>
+              <text x="120" y="95" text-anchor="middle" fill="#93c5fd" font-size="10">SHA-256 / E/S</text>
+
+              <ellipse cx="320" cy="82" rx="78" ry="40" fill="#78350f" stroke="#fbbf24" stroke-width="2" />
+              <text x="320" y="79" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">2.2 Replicación</text>
+              <text x="320" y="95" text-anchor="middle" fill="#fde68a" font-size="10">Copias y Migración</text>
+
+              <ellipse cx="520" cy="82" rx="82" ry="40" fill="#7f1d1d" stroke="#f87171" stroke-width="2.5" />
+              <text x="520" y="79" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">2.3 Monitoreo Salud</text>
+              <text x="520" y="95" text-anchor="middle" fill="#fca5a5" font-size="10">Tolerancia a Fallos</text>
+
+              <ellipse cx="320" cy="186" rx="92" ry="36" fill="#0f766e" stroke="#2dd4bf" stroke-width="2" />
+              <text x="320" y="184" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">2.4 Comunicación Red</text>
+              <text x="320" y="199" text-anchor="middle" fill="#99f6e4" font-size="10">Sockets TCP:9000</text>
+
+              <path d="M 198 82 L 242 82" stroke="#4ade80" stroke-width="2" class="linea-animada" />
+              <path d="M 398 82 L 438 82" stroke="#fbbf24" stroke-width="2" class="linea-animada" />
+              <path d="M 480 118 L 385 156" stroke="#f87171" stroke-width="2" class="linea-animada" />
+
+              <path d="M 90 250 L 550 250 M 90 284 L 550 284" stroke="#64748b" stroke-width="2" />
+              <text x="320" y="271" text-anchor="middle" fill="#e2e8f0" font-size="11.5" font-weight="700">D1.1 Metadatos_Nodo · D1.2 mapa_fragmentos · D1.3 Registro_Inmutable</text>
+            </g>
+
+            <!-- Nivel 3 (Elementales) -->
+            <g id="dfd-int-3" style="display:none;">
+              <rect x="24" y="16" width="592" height="278" rx="12" fill="none" stroke="#f87171" stroke-dasharray="6 4" stroke-width="1.5" />
+              <text x="320" y="38" text-anchor="middle" fill="#fca5a5" font-size="11.5" font-weight="700">INTERIOR DEL SUBPROCESO 2.3 (PROCESOS PRIMITIVOS / ELEMENTALES)</text>
+
+              <ellipse cx="130" cy="128" rx="82" ry="44" fill="#14532d" stroke="#4ade80" stroke-width="2" />
+              <text x="130" y="123" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">2.3.1 Vigilar</text>
+              <text x="130" y="140" text-anchor="middle" fill="#86efac" font-size="10">Latidos (10s)</text>
+
+              <ellipse cx="325" cy="128" rx="82" ry="44" fill="#78350f" stroke="#fbbf24" stroke-width="2" />
+              <text x="325" y="123" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">2.3.2 Promover</text>
+              <text x="325" y="140" text-anchor="middle" fill="#fde68a" font-size="10">Réplica → Primaria</text>
+
+              <ellipse cx="515" cy="128" rx="80" ry="44" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2" />
+              <text x="515" y="123" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">2.3.3 Registrar</text>
+              <text x="515" y="140" text-anchor="middle" fill="#93c5fd" font-size="10">EVT_RECUPERACION</text>
+
+              <path d="M 212 128 L 243 128" stroke="#fbbf24" stroke-width="2.2" class="linea-animada" />
+              <path d="M 407 128 L 435 128" stroke="#60a5fa" stroke-width="2.2" class="linea-animada" />
+
+              <rect x="130" y="216" width="380" height="44" rx="8" fill="#0f172a" stroke="#2dd4bf" />
+              <text x="320" y="242" text-anchor="middle" fill="#99f6e4" font-size="11.5" font-weight="700">Criterio de Paro: 1 flujo atómico de entrada → Pasa a EFP</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="panel" id="panel-guia-nivel">
+          <h3>Guía del Nivel Actual</h3>
+          <div class="tarjeta-guia resaltada">
+            <h4>Nivel 1: Separación de Responsabilidades</h4>
+            <p>Divide el Proceso 0 en 3 módulos mayores (mínimo 2 por teoría de sistemas).</p>
+          </div>
+          <div class="tarjeta-guia">
+            <h4>Interacción Obligatoria</h4>
+            <p>Los procesos se comunican entre sí; ninguno queda aislado del almacén de datos.</p>
+          </div>
+          <div class="tarjeta-guia">
+            <h4>¿Cuándo dejamos de descomponer?</h4>
+            <p>Al llegar al Nivel 3 (procesos primitivos) donde ya se puede escribir su lógica EFP.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ESCENA 3: DICCIONARIO DE DATOS ==================== -->
+    <section class="escena" id="escena-2">
+      <div class="encabezado-escena">
+        <h2>3. Diccionario de Datos (Estructuras sin Redundancia)</h2>
+        <span class="etiqueta-bloque">PASO 3 DEL DISEÑO · CATÁLOGO FORMAL</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Flujos y Almacenes Definidos</h3>
+          <div class="fila-botones">
+            <button class="btn-accion seleccionado" onclick="filtrarDD('todos', this)">Todos</button>
+            <button class="btn-accion" onclick="filtrarDD('flujo', this)">Flujos de Datos</button>
+            <button class="btn-accion" onclick="filtrarDD('almacen', this)">Almacenes</button>
+          </div>
+
+          <table class="tabla-dd">
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Origen → Destino</th>
+                <th>Composición (=, +, {})</th>
+              </tr>
+            </thead>
+            <tbody id="cuerpo-dd">
+              <tr data-tipo="flujo" onclick="verDetalleDD('Solicitud_Archivo', 'id_usuario + ruta_logica + operacion + [datos_binarios]', 'Estructura base reutilizada por 1.0 y 2.1.')">
+                <td><b>Solicitud_Archivo</b></td>
+                <td>Usuario → 1.0</td>
+                <td><span class="codigo-inline">= id_usuario + ruta + op + [bytes]</span></td>
+              </tr>
+              <tr data-tipo="flujo" onclick="verDetalleDD('Bloque_Fragmento', 'id_bloque + id_archivo + num_seq + hash_sha256 + carga_bytes', 'Unidad física enviada por TCP:9000 hacia NOD-0001 y NOD-0002.')">
+                <td><b>Bloque_Fragmento</b></td>
+                <td>2.1 → 2.2 / 2.4</td>
+                <td><span class="codigo-inline">= id_bloque + seq + sha256 + bytes</span></td>
+              </tr>
+              <tr data-tipo="flujo" onclick="verDetalleDD('Pulso_Latido', 'id_nodo + ip_nodo + gb_libres + timestamp', 'Paquete periódico cada 10s para verificar salud del clúster.')">
+                <td><b>Pulso_Latido</b></td>
+                <td>2.4 → 2.3.1</td>
+                <td><span class="codigo-inline">= id_nodo + ip + gb_libres + hora</span></td>
+              </tr>
+              <tr data-tipo="almacen" onclick="verDetalleDD('mapa_fragmentos', '{ id_archivo + ruta_logica + { id_bloque + nodo_primario + nodo_replica } }', 'Índice que permite acceso directo sin lectura secuencial.')">
+                <td><b>D1.2 mapa_fragmentos</b></td>
+                <td>Almacén Lógico</td>
+                <td><span class="codigo-inline">= { id_archivo + { Bloque_Ref } }</span></td>
+              </tr>
+              <tr data-tipo="almacen" onclick="verDetalleDD('Registro_Inmutable', '{ id_evento + tipo_evento + id_nodo + timestamp }', 'Bitácora append-only para auditoría y EVT_RECUPERACION.')">
+                <td><b>D1.3 Registro_Inmutable</b></td>
+                <td>Almacén Lógico</td>
+                <td><span class="codigo-inline">= { id_evt + tipo + nodo + hora }</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <h3>Detalle y Notación del Diccionario</h3>
+          <div class="tarjeta-guia resaltada" id="detalle-dd">
+            <h4>Elemento: Solicitud_Archivo</h4>
+            <p><span class="codigo-inline">id_usuario + ruta_logica + operacion + [datos_binarios]</span><br/>Estructura base reutilizada por 1.0 y 2.1.</p>
+          </div>
+          <div class="tarjeta-guia">
+            <h4>Simbología Estándar</h4>
+            <p><b>=</b> Compuesto por · <b>+</b> Y (concatenación) · <b>{ }</b> Repetición · <b>[ ]</b> Opcional.</p>
+          </div>
+          <div class="tarjeta-guia">
+            <h4>Regla de No Repetición</h4>
+            <p>Si un sub-elemento ya fue definido una vez, solo se invoca por su nombre en otros flujos.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ESCENA 4: ESPECIFICACIÓN FUNCIONAL (EFP) ==================== -->
+    <section class="escena" id="escena-3">
+      <div class="encabezado-escena">
+        <h2>4. Especificación Funcional de Procesos (EFP)</h2>
+        <span class="etiqueta-bloque">PASO 4 DEL DISEÑO · LÓGICA DE PROCESOS ELEMENTALES</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Lógica Interna (Español Estructurado / Pseudocódigo)</h3>
+          <div class="fila-botones">
+            <button class="btn-accion seleccionado" onclick="seleccionarEFP(0, this)">EFP 2.1.1 · Fragmentar y Hash</button>
+            <button class="btn-accion" onclick="seleccionarEFP(1, this)">EFP 2.3.1 · Vigilar Latido</button>
+            <button class="btn-accion" onclick="seleccionarEFP(2, this)">EFP 2.3.2 · Promover Réplica</button>
+            <button class="btn-accion btn-verde" onclick="simularTraza()">▶ Simular Traza</button>
+          </div>
+
+          <div class="caja-efp" id="contenedor-efp"></div>
+        </div>
+
+        <div class="panel">
+          <h3>Ficha Técnica de la EFP</h3>
+          <div class="tarjeta-guia resaltada" id="ficha-efp-io">
+            <h4>Entradas y Salidas</h4>
+            <p><b>Entrada:</b> Solicitud_Archivo<br/><b>Salida:</b> { Bloque_Fragmento } + actualización en mapa_fragmentos</p>
+          </div>
+          <div class="tarjeta-guia">
+            <h4>¿Para qué sirve la EFP?</h4>
+            <p>Traduce cada burbuja primitiva del DFD en pasos exactos listos para programar.</p>
+          </div>
+          <div class="tarjeta-guia">
+            <h4>Puente hacia el Código</h4>
+            <p>Elimina ambigüedades: define decisiones (SI / SINO), ciclos y escrituras a almacén.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>💡 Usa las flechas <b>←</b> y <b>→</b> o los botones superiores · Señala cada elemento con el cursor al explicar</span>
+    <span>Actividad de Modelado DFS · DFD + DD + EFP</span>
+  </footer>
+
+  <script>
+    let escenaActual = 0;
+    const totalEscenas = 4;
+
+    function cambiarEscena(indice) {
+      escenaActual = indice;
+      document.querySelectorAll('.escena').forEach((el, i) => el.classList.toggle('activa', i === indice));
+      document.querySelectorAll('.btn-nav').forEach((btn, i) => {
+        if (btn.tagName === 'BUTTON') btn.classList.toggle('activo', i === indice);
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') cambiarEscena((escenaActual + 1) % totalEscenas);
+      if (e.key === 'ArrowLeft') cambiarEscena((escenaActual - 1 + totalEscenas) % totalEscenas);
+    });
+
+    function resaltarGuia(el) {
+      el.parentElement.querySelectorAll('.tarjeta-guia').forEach(t => t.classList.remove('resaltada'));
+      el.classList.add('resaltada');
+    }
+
+    /* Escena 1: Resaltar flujos */
+    function resaltarFlujos(modo, btn) {
+      btn.parentElement.querySelectorAll('.btn-accion').forEach(b => b.classList.remove('seleccionado'));
+      btn.classList.add('seleccionado');
+      document.getElementById('flujos-entrada').style.opacity = (modo === 'salidas') ? '0.18' : '1';
+      document.getElementById('flujos-salida').style.opacity = (modo === 'entradas') ? '0.18' : '1';
+    }
+
+    /* Escena 2: Niveles internos */
+    const textosNiveles = {
+      1: [
+        ['Nivel 1: Separación de Responsabilidades', 'Divide el Proceso 0 en 3 módulos mayores (1.0 Sesión, 2.0 Núcleo, 3.0 Control).'],
+        ['Interacción Obligatoria', 'Todos los procesos interactúan entre sí y con el Almacén Lógico D1.'],
+        ['Flujos Conservados', 'Las entradas y salidas del Nivel 0 se reparten hacia los procesos correspondientes.']
+      ],
+      2: [
+        ['Nivel 2: Motores del Núcleo DFS', 'Abre el proceso 2.0 en Fragmentación (2.1), Replicación (2.2), Salud (2.3) y Red (2.4).'],
+        ['Almacenes Específicos', 'D1 se detalla en Metadatos_Nodo, mapa_fragmentos y Registro_Inmutable.'],
+        ['Flujos Asíncronos', 'Los latidos en 2.4 no esperan acción del usuario: operan en segundo plano.']
+      ],
+      3: [
+        ['Nivel 3: Procesos Elementales (Primitivos)', 'Cada burbuja realiza una única tarea atómica (ej. 2.3.1, 2.3.2, 2.3.3).'],
+        ['Criterio de Paro', 'Al recibir un flujo elemental único ya no se descompone en otro DFD.'],
+        ['Paso Directo a EFP', 'Cada proceso de este nivel cuenta con su Especificación Funcional en la pestaña 4.']
+      ]
+    };
+
+    function cambiarNivelInterno(nivel, btn) {
+      btn.parentElement.querySelectorAll('.btn-accion').forEach(b => b.classList.remove('seleccionado'));
+      btn.classList.add('seleccionado');
+      [1, 2, 3].forEach(n => document.getElementById('dfd-int-' + n).style.display = n === nivel ? 'block' : 'none');
+      const panel = document.getElementById('panel-guia-nivel');
+      panel.innerHTML = '<h3>Guía del Nivel Actual</h3>' + textosNiveles[nivel].map((item, idx) => `
+        <div class="tarjeta-guia ${idx === 0 ? 'resaltada' : ''}" onclick="resaltarGuia(this)">
+          <h4>${item[0]}</h4>
+          <p>${item[1]}</p>
+        </div>`).join('');
+    }
+
+    /* Escena 3: Diccionario de Datos */
+    function filtrarDD(tipo, btn) {
+      btn.parentElement.querySelectorAll('.btn-accion').forEach(b => b.classList.remove('seleccionado'));
+      btn.classList.add('seleccionado');
+      document.querySelectorAll('#cuerpo-dd tr').forEach(tr => {
+        tr.style.display = (tipo === 'todos' || tr.dataset.tipo === tipo) ? '' : 'none';
+      });
+    }
+
+    function verDetalleDD(nombre, comp, nota) {
+      document.getElementById('detalle-dd').innerHTML = `
+        <h4>Elemento: ${nombre}</h4>
+        <p><span class="codigo-inline">${comp}</span><br/>${nota}</p>`;
+    }
+
+    /* Escena 4: EFP + Simulación de Traza */
+    const catalogoEFP = [
+      {
+        entrada: 'Solicitud_Archivo (ruta, datos_binarios)',
+        salida: '{ Bloque_Fragmento } + actualización en mapa_fragmentos',
+        lineas: [
+          '<span class="kw">PROCESO</span> 2.1.1_Fragmentar_y_Hash',
+          '1. <span class="kw">LEER</span> <span class="var">datos_binarios</span> desde Solicitud_Archivo',
+          '2. <span class="kw">DIVIDIR</span> archivo en bloques de tamaño fijo (<span class="var">F1, F2...</span>)',
+          '3. <span class="kw">PARA CADA</span> bloque <span class="kw">HACER</span>:',
+          '&nbsp;&nbsp;&nbsp;&nbsp;a. <span class="var">hash</span> = <span class="fn">Calcular_SHA256</span>(bloque)',
+          '&nbsp;&nbsp;&nbsp;&nbsp;b. <span class="fn">Enviar_TCP_9000</span>(bloque, hash, nodo_destino)',
+          '4. <span class="kw">GUARDAR</span> ubicaciones en <span class="var">D1.2 mapa_fragmentos</span>',
+          '<span class="kw">FIN PROCESO</span>'
+        ]
+      },
+      {
+        entrada: 'Pulso_Latido (cada 10s desde 2.4)',
+        salida: 'Estado_Nodo actualizado o Alerta_Timeout hacia 2.3.2',
+        lineas: [
+          '<span class="kw">PROCESO</span> 2.3.1_Vigilar_Latido',
+          '1. <span class="kw">ESPERAR</span> <span class="var">Pulso_Latido</span> por puerto TCP:9000 (10s)',
+          '2. <span class="kw">SI</span> llega pulso <span class="kw">ENTONCES</span>:',
+          '&nbsp;&nbsp;&nbsp;&nbsp;a. <span class="fn">Actualizar</span>(D1.1 Metadatos_Nodo, <span class="var">"EN_LINEA"</span>)',
+          '3. <span class="kw">SINO</span> (tras 3 reintentos × 5s):',
+          '&nbsp;&nbsp;&nbsp;&nbsp;a. <span class="fn">Marcar_Nodo</span>(<span class="var">"CAIDO_TIMEOUT"</span>)',
+          '&nbsp;&nbsp;&nbsp;&nbsp;b. <span class="fn">Invocar</span>(2.3.2_Promover_Replica)',
+          '<span class="kw">FIN PROCESO</span>'
+        ]
+      },
+      {
+        entrada: 'Alerta_Timeout (id_nodo_caido)',
+        salida: 'Réplicas promovidas + EVT_RECUPERACION en D1.3',
+        lineas: [
+          '<span class="kw">PROCESO</span> 2.3.2_Promover_Replica',
+          '1. <span class="kw">CONSULTAR</span> bloques del nodo caído en <span class="var">mapa_fragmentos</span>',
+          '2. <span class="kw">PARA CADA</span> bloque con réplica en nodo sobreviviente:',
+          '&nbsp;&nbsp;&nbsp;&nbsp;a. <span class="fn">Cambiar_Rol</span>(réplica → <span class="var">PRIMARIO</span>)',
+          '3. <span class="kw">ESCRIBIR</span> <span class="var">EVT_RECUPERACION</span> en <span class="var">D1.3 Registro_Inmutable</span>',
+          '4. <span class="fn">Notificar_Disponibilidad</span> al Cliente',
+          '<span class="kw">FIN PROCESO</span>'
+        ]
+      }
+    ];
+
+    let efpActual = 0;
+    let timerTraza = null;
+
+    function seleccionarEFP(idx, btn) {
+      efpActual = idx;
+      if (timerTraza) clearInterval(timerTraza);
+      if (btn) {
+        btn.parentElement.querySelectorAll('.btn-accion').forEach(b => {
+          if (!b.classList.contains('btn-verde')) b.classList.remove('seleccionado');
+        });
+        btn.classList.add('seleccionado');
+      }
+      const item = catalogoEFP[idx];
+      document.getElementById('contenedor-efp').innerHTML = item.lineas
+        .map((l, i) => `<div class="linea-efp" id="efp-l-${i}">${l}</div>`).join('');
+      document.getElementById('ficha-efp-io').innerHTML = `
+        <h4>Entradas y Salidas</h4>
+        <p><b>Entrada:</b> ${item.entrada}<br/><b>Salida:</b> ${item.salida}</p>`;
+    }
+
+    function simularTraza() {
+      if (timerTraza) clearInterval(timerTraza);
+      const total = catalogoEFP[efpActual].lineas.length;
+      let paso = 0;
+      timerTraza = setInterval(() => {
+        document.querySelectorAll('.linea-efp').forEach(el => el.classList.remove('activa-traza'));
+        const actual = document.getElementById('efp-l-' + paso);
+        if (actual) actual.classList.add('activa-traza');
+        paso++;
+        if (paso >= total) clearInterval(timerTraza);
+      }, 650);
+    }
+
+    seleccionarEFP(0, null);
+  </script>
+</body>
+</html>
