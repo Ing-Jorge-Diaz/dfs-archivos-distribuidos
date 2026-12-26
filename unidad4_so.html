@@ -304,50 +304,149 @@
       </div>
     </section>
 
-    <!-- ==================== PESTAÑA 4: INTEGRACIÓN 4.1 + 4.2 ==================== -->
+   <!-- ==================== PESTAÑA 4: INTEGRACIÓN 4.1 + 4.2 ==================== -->
     <section class="escena" id="escena-3">
       <div class="encabezado-escena">
-        <h2>4. Integración Total: Cómo Trabajan Juntos 4.1 y 4.2</h2>
+        <h2>4. Integración Total: Los 4 Bloques Trabajando en Vivo</h2>
         <span class="etiqueta-bloque">CIERRE DEL CURSO · ESCENARIO REAL</span>
       </div>
 
       <div class="grid-2">
         <div class="panel">
-          <h3>Escenario en Vivo: Migración de Proceso + Lectura de Archivo</h3>
+          <h3>Clúster en Tiempo Real (Usuario + 2 Servidores en Red)</h3>
           <div class="fila-botones">
-            <button class="btn-accion btn-verde" onclick="ejecutarEscenarioIntegrado()">▶ Ejecutar Integración 4.1 + 4.2</button>
+            <button class="btn-accion btn-verde" onclick="ejecutarEscenarioIntegrado()">▶ Reproducir Completo</button>
+            <button class="btn-accion btn-azul" onclick="siguientePasoIntegrado()">⏭ Siguiente Paso (Manual)</button>
             <button class="btn-accion" onclick="reiniciarEscenarioIntegrado()">↺ Reiniciar</button>
+          </div>
+
+          <!-- Indicadores de qué bloques del curso están actuando -->
+          <div class="tira-bloques">
+            <div class="chip-bloque" id="chip-b1">B1 · SO y Usuario</div>
+            <div class="chip-bloque" id="chip-b2">B2 · CPU, RAM y PCB</div>
+            <div class="chip-bloque" id="chip-b3">B3 · Archivos y SSD</div>
+            <div class="chip-bloque" id="chip-b4">B4 · Red, Migración y DFS</div>
           </div>
 
           <div class="barra-paso">
             <span class="badge-paso" id="badge-p4">LISTO</span>
-            <span id="texto-p4">Presiona "▶ Ejecutar Integración 4.1 + 4.2" para ver cómo colaboran procesos y archivos distribuidos.</span>
+            <span id="texto-p4">Usa "▶ Reproducir Completo" o "⏭ Siguiente Paso" para demostrar cómo se integran los 4 bloques.</span>
           </div>
 
-          <svg viewBox="0 0 640 230" style="width:100%; background:#0b1222; border-radius:10px; border:1px solid #1e293b;">
-            <rect id="box-int-n1" x="30" y="34" width="245" height="162" rx="12" fill="#131e38" stroke="#38bdf8" stroke-width="2.5" />
-            <text id="tit-int-n1" x="152" y="64" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="700">NOD-0001 (En línea)</text>
-            <text id="proc-int-n1" x="152" y="108" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="700">Proceso: En espera</text>
-            <text id="arch-int-n1" x="152" y="152" text-anchor="middle" fill="#86efac" font-size="11.5">DFS: /red/datos.csv (F1 + F2)</text>
+          <svg viewBox="0 0 740 428" style="width:100%; background:radial-gradient(circle at top, #101b36 0%, #060b16 100%); border-radius:12px; border:1px solid #1e293b;">
+            <defs>
+              <filter id="brillo-int" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="3.5" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+            </defs>
 
-            <path id="flecha-mig-p4" d="M 275 115 L 365 115" stroke="#334155" stroke-width="4" class="linea-animada" />
-            <text x="320" y="96" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="700">Red TCP</text>
+            <!-- ==================== LAPTOP DEL USUARIO (BLOQUE 1) ==================== -->
+            <rect x="240" y="10" width="260" height="78" rx="9" fill="#0f172a" stroke="#38bdf8" stroke-width="2.2" />
+            <rect x="250" y="18" width="240" height="60" rx="5" fill="#071022" />
+            <text x="370" y="34" text-anchor="middle" fill="#7dd3fc" font-size="11.5" font-weight="700">💻 Laptop Usuario · App Analizador</text>
+            <text id="txt-laptop-estado" x="370" y="49" text-anchor="middle" fill="#cbd5e1" font-size="10">Ruta: /red/datos.csv · Esperando inicio</text>
+            <!-- Barra de progreso en la pantalla de la laptop -->
+            <rect x="266" y="57" width="172" height="10" rx="5" fill="#1e293b" />
+            <rect id="barra-prog-laptop" x="266" y="57" width="0" height="10" rx="5" fill="#4ade80" />
+            <text id="txt-prog-laptop" x="458" y="66" text-anchor="middle" fill="#4ade80" font-size="10.5" font-weight="800">0%</text>
+            <!-- Base de la laptop -->
+            <path d="M 220 90 L 520 90 L 505 101 L 235 101 Z" fill="#334155" stroke="#64748b" stroke-width="1.2" />
 
-            <rect id="box-int-n2" x="365" y="34" width="245" height="162" rx="12" fill="#131e38" stroke="#4ade80" stroke-width="2.5" />
-            <text id="tit-int-n2" x="487" y="64" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="700">NOD-0002 (En línea)</text>
-            <text id="proc-int-n2" x="487" y="108" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="700">Proceso: Libre</text>
-            <text id="arch-int-n2" x="487" y="152" text-anchor="middle" fill="#86efac" font-size="11.5">DFS: /red/datos.csv (Réplica)</text>
+            <!-- ==================== SWITCH DE RED ==================== -->
+            <path d="M 370 101 L 370 118" stroke="#38bdf8" stroke-width="2.5" class="linea-animada" />
+            <rect x="305" y="118" width="130" height="24" rx="12" fill="#1e1b4b" stroke="#a78bfa" stroke-width="1.8" />
+            <text x="370" y="134" text-anchor="middle" fill="#e9d5ff" font-size="10.5" font-weight="700">🌐 Switch Red LAN</text>
+
+            <path id="cable-sw-n1" d="M 305 130 L 175 130 L 175 162" fill="none" stroke="#38bdf8" stroke-width="2.4" class="linea-animada" />
+            <path id="cable-sw-n2" d="M 435 130 L 565 130 L 565 162" fill="none" stroke="#4ade80" stroke-width="2.4" class="linea-animada" />
+
+            <!-- ==================== SERVIDOR 1 (NOD-0001) ==================== -->
+            <g id="srv-n1">
+              <rect id="chasis-n1" x="25" y="162" width="300" height="252" rx="14" fill="#111c34" stroke="#38bdf8" stroke-width="2.5" />
+              <circle id="led-n1" cx="46" cy="184" r="5.5" fill="#4ade80" class="pulso-led-srv" />
+              <text id="tit-n1" x="60" y="188" fill="#ffffff" font-size="13" font-weight="700">NOD-0001 (192.168.1.10)</text>
+              <rect x="242" y="173" width="70" height="19" rx="5" fill="#0f2547" stroke="#38bdf8" />
+              <text x="277" y="186" text-anchor="middle" fill="#bae6fd" font-size="9.5" font-weight="700">SO Local B1</text>
+
+              <!-- Compartimento B2: CPU y RAM -->
+              <rect x="40" y="204" width="270" height="94" rx="9" fill="#080e1d" stroke="#1e293b" stroke-width="1.5" />
+              <text x="52" y="221" fill="#93c5fd" font-size="10.5" font-weight="700">B2 · CPU y Memoria RAM</text>
+              <text id="txt-cpu-n1" x="298" y="221" text-anchor="end" fill="#4ade80" font-size="10.5" font-weight="700">CPU: 15%</text>
+              <rect x="52" y="229" width="246" height="8" rx="4" fill="#1e293b" />
+              <rect id="bar-cpu-n1" x="52" y="229" width="37" height="8" rx="4" fill="#38bdf8" />
+
+              <!-- Espacio de proceso en RAM -->
+              <rect id="rect-proc-n1" x="52" y="247" width="246" height="39" rx="7" fill="#0f172a" stroke="#334155" stroke-dasharray="4 3" />
+              <text id="txt-proc-n1" x="175" y="271" text-anchor="middle" fill="#64748b" font-size="11.5" font-weight="700">RAM Libre (Esperando proceso)</text>
+
+              <!-- Compartimento B3: Disco SSD / DFS -->
+              <rect x="40" y="309" width="270" height="91" rx="9" fill="#080e1d" stroke="#1e293b" stroke-width="1.5" />
+              <text x="52" y="326" fill="#6ee7b7" font-size="10.5" font-weight="700">B3 · Disco SSD (/red/datos.csv)</text>
+              <rect id="ssd-n1-f1" x="52" y="337" width="116" height="50" rx="6" fill="#064e3b" stroke="#34d399" stroke-width="1.8" />
+              <text x="110" y="359" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">💾 Bloque F1</text>
+              <text x="110" y="376" text-anchor="middle" fill="#a7f3d0" font-size="9.5">Primario local</text>
+
+              <rect id="ssd-n1-f2" x="182" y="337" width="116" height="50" rx="6" fill="#172554" stroke="#38bdf8" stroke-width="1.8" />
+              <text x="240" y="359" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">⧉ Bloque F2</text>
+              <text x="240" y="376" text-anchor="middle" fill="#bae6fd" font-size="9.5">Réplica DFS</text>
+            </g>
+
+            <!-- ==================== SERVIDOR 2 (NOD-0002) ==================== -->
+            <g id="srv-n2">
+              <rect id="chasis-n2" x="415" y="162" width="300" height="252" rx="14" fill="#111c34" stroke="#4ade80" stroke-width="2.5" />
+              <circle id="led-n2" cx="436" cy="184" r="5.5" fill="#4ade80" class="pulso-led-srv" />
+              <text id="tit-n2" x="450" y="188" fill="#ffffff" font-size="13" font-weight="700">NOD-0002 (192.168.1.11)</text>
+              <rect x="632" y="173" width="70" height="19" rx="5" fill="#0f2547" stroke="#4ade80" />
+              <text x="667" y="186" text-anchor="middle" fill="#bbf7d0" font-size="9.5" font-weight="700">SO Local B1</text>
+
+              <!-- Compartimento B2: CPU y RAM -->
+              <rect x="430" y="204" width="270" height="94" rx="9" fill="#080e1d" stroke="#1e293b" stroke-width="1.5" />
+              <text x="442" y="221" fill="#93c5fd" font-size="10.5" font-weight="700">B2 · CPU y Memoria RAM</text>
+              <text id="txt-cpu-n2" x="688" y="221" text-anchor="end" fill="#4ade80" font-size="10.5" font-weight="700">CPU: 12%</text>
+              <rect x="442" y="229" width="246" height="8" rx="4" fill="#1e293b" />
+              <rect id="bar-cpu-n2" x="442" y="229" width="30" height="8" rx="4" fill="#4ade80" />
+
+              <!-- Espacio de proceso en RAM -->
+              <rect id="rect-proc-n2" x="442" y="247" width="246" height="39" rx="7" fill="#0f172a" stroke="#334155" stroke-dasharray="4 3" />
+              <text id="txt-proc-n2" x="565" y="271" text-anchor="middle" fill="#64748b" font-size="11.5" font-weight="700">RAM Libre (Disponible)</text>
+
+              <!-- Compartimento B3: Disco SSD / DFS -->
+              <rect x="430" y="309" width="270" height="91" rx="9" fill="#080e1d" stroke="#1e293b" stroke-width="1.5" />
+              <text x="442" y="326" fill="#6ee7b7" font-size="10.5" font-weight="700">B3 · Disco SSD (/red/datos.csv)</text>
+              <rect id="ssd-n2-f2" x="442" y="337" width="116" height="50" rx="6" fill="#064e3b" stroke="#34d399" stroke-width="1.8" />
+              <text x="500" y="359" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">💾 Bloque F2</text>
+              <text x="500" y="376" text-anchor="middle" fill="#a7f3d0" font-size="9.5">Primario local</text>
+
+              <rect id="ssd-n2-f1" x="572" y="337" width="116" height="50" rx="6" fill="#172554" stroke="#38bdf8" stroke-width="1.8" />
+              <text x="630" y="359" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">⧉ Bloque F1</text>
+              <text x="630" y="376" text-anchor="middle" fill="#bae6fd" font-size="9.5">Réplica DFS</text>
+            </g>
+
+            <!-- ==================== PUENTES ENTRE SERVIDORES (BLOQUE 4) ==================== -->
+            <path id="bus-mig-p4" d="M 325 266 L 415 266" stroke="#334155" stroke-width="3.5" class="linea-animada" />
+            <text x="370" y="254" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="700">Migración 4.1</text>
+
+            <path id="bus-dfs-p4" d="M 325 362 L 415 362" stroke="#2dd4bf" stroke-width="2.5" class="linea-animada" />
+            <text x="370" y="380" text-anchor="middle" fill="#5eead4" font-size="10" font-weight="700">Réplicas 4.2</text>
+
+            <!-- ==================== ELEMENTOS ANIMADOS VIAJEROS ==================== -->
+            <g id="capsula-pcb-viajera" style="display:none;" filter="url(#brillo-int)">
+              <rect x="-46" y="-14" width="92" height="28" rx="14" fill="#78350f" stroke="#fbbf24" stroke-width="2" />
+              <text x="0" y="4" text-anchor="middle" fill="#fef3c7" font-size="10.5" font-weight="800">📦 PCB P-101</text>
+            </g>
+            <circle id="pulso-datos-p4" r="6.5" fill="#4ade80" filter="url(#brillo-int)" style="display:none;" />
           </svg>
         </div>
 
         <div class="panel">
           <h3>Bitácora de Eventos del Clúster</h3>
-          <div class="consola-eventos" id="consola-p4">
-            <div class="linea-log"><span class="log-hora">[INIT]</span> <span class="log-info">Clúster listo para demostrar integración 4.1 + 4.2.</span></div>
+          <div class="consola-eventos" id="consola-p4" style="height:265px;">
+            <div class="linea-log"><span class="log-hora">[INIT]</span> <span class="log-info">Clúster listo para demostrar la integración de los 4 bloques.</span></div>
           </div>
           <div class="tarjeta-guia resaltada">
-            <h4>¿Por qué se necesitan mutuamente?</h4>
-            <p>De nada sirve migrar un proceso al Nodo 2 (4.1) si al llegar no encuentra el archivo que estaba leyendo. Gracias al DFS (4.2), la ruta y los datos siguen ahí.</p>
+            <h4>La Conexión de Todo el Curso</h4>
+            <p>El usuario solo ve su barra de progreso subir hasta 100% (<b>B1</b>). Por debajo, el proceso migra con su PCB cuando se satura el CPU (<b>B2 + 4.1</b>) y al llegar al otro servidor sigue leyendo el mismo archivo gracias a las réplicas en SSD (<b>B3 + 4.2</b>).</p>
           </div>
         </div>
       </div>

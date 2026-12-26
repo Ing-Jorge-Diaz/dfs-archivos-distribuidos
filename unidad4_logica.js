@@ -212,12 +212,16 @@ function leerArchivoP3() {
     : 'El sistema entregó F1 y F2 en paralelo desde ambos equipos con total transparencia.';
 }
 
-/* ==================== PESTAÑA 4: INTEGRACIÓN 4.1 + 4.2 EN VIVO ==================== */
+/* ==================== PESTAÑA 4: INTEGRACIÓN REALISTA (4 BLOQUES) ==================== */
 let timersP4 = [];
+let intervalosP4 = [];
+let pasoActualP4 = 0;
 
-function limpiarTimersP4() {
+function limpiarAnimacionesP4() {
   timersP4.forEach(t => clearTimeout(t));
+  intervalosP4.forEach(iv => clearInterval(iv));
   timersP4 = [];
+  intervalosP4 = [];
 }
 
 function agregarLogP4(etiqueta, mensaje, clase = 'log-info') {
@@ -230,68 +234,222 @@ function agregarLogP4(etiqueta, mensaje, clase = 'log-info') {
   consola.scrollTop = consola.scrollHeight;
 }
 
+function encenderBloques(listaIds) {
+  ['chip-b1', 'chip-b2', 'chip-b3', 'chip-b4'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('encendido', listaIds.includes(id));
+  });
+}
+
+function moverCapsulaPCB(x1, y1, x2, y2, duracionMs) {
+  const cap = document.getElementById('capsula-pcb-viajera');
+  cap.style.display = 'block';
+  const pasos = 45;
+  let i = 0;
+  const iv = setInterval(() => {
+    i++;
+    const t = i / pasos;
+    const cx = x1 + (x2 - x1) * t;
+    const cy = y1 + (y2 - y1) * t;
+    cap.setAttribute('transform', `translate(${cx}, ${cy})`);
+    if (i >= pasos) {
+      clearInterval(iv);
+      cap.style.display = 'none';
+    }
+  }, duracionMs / pasos);
+  intervalosP4.push(iv);
+}
+
+function moverPulsoDatosP4(x1, y1, x2, y2, color, duracionMs) {
+  const c = document.getElementById('pulso-datos-p4');
+  c.setAttribute('fill', color);
+  c.style.display = 'block';
+  const pasos = 36;
+  let i = 0;
+  const iv = setInterval(() => {
+    i++;
+    const t = i / pasos;
+    c.setAttribute('cx', x1 + (x2 - x1) * t);
+    c.setAttribute('cy', y1 + (y2 - y1) * t);
+    if (i >= pasos) {
+      clearInterval(iv);
+      c.style.display = 'none';
+    }
+  }, duracionMs / pasos);
+  intervalosP4.push(iv);
+}
+
 function reiniciarEscenarioIntegrado() {
-  limpiarTimersP4();
+  limpiarAnimacionesP4();
+  pasoActualP4 = 0;
+  encenderBloques([]);
+
+  document.getElementById('capsula-pcb-viajera').style.display = 'none';
+  document.getElementById('pulso-datos-p4').style.display = 'none';
+
   document.getElementById('badge-p4').textContent = 'LISTO';
-  document.getElementById('texto-p4').textContent = 'Presiona "▶ Ejecutar Integración 4.1 + 4.2" para ver cómo colaboran procesos y archivos distribuidos.';
+  document.getElementById('texto-p4').textContent = 'Usa "▶ Reproducir Completo" o "⏭ Siguiente Paso" para demostrar cómo se integran los 4 bloques.';
 
-  document.getElementById('box-int-n1').setAttribute('stroke', '#38bdf8');
-  document.getElementById('box-int-n1').setAttribute('fill', '#131e38');
-  document.getElementById('tit-int-n1').textContent = 'NOD-0001 (En línea)';
-  document.getElementById('proc-int-n1').textContent = 'Proceso: En espera';
-  document.getElementById('arch-int-n1').textContent = 'DFS: /red/datos.csv (F1 + F2)';
+  document.getElementById('txt-laptop-estado').textContent = 'Ruta: /red/datos.csv · Esperando inicio';
+  document.getElementById('barra-prog-laptop').setAttribute('width', '0');
+  document.getElementById('txt-prog-laptop').textContent = '0%';
 
-  document.getElementById('box-int-n2').setAttribute('stroke', '#4ade80');
-  document.getElementById('box-int-n2').setAttribute('fill', '#131e38');
-  document.getElementById('tit-int-n2').textContent = 'NOD-0002 (En línea)';
-  document.getElementById('proc-int-n2').textContent = 'Proceso: Libre';
-  document.getElementById('arch-int-n2').textContent = 'DFS: /red/datos.csv (Réplica)';
+  // Reset Nodo 1
+  document.getElementById('chasis-n1').setAttribute('stroke', '#38bdf8');
+  document.getElementById('chasis-n1').setAttribute('fill', '#111c34');
+  document.getElementById('led-n1').setAttribute('fill', '#4ade80');
+  document.getElementById('tit-n1').textContent = 'NOD-0001 (192.168.1.10)';
+  document.getElementById('txt-cpu-n1').textContent = 'CPU: 15%';
+  document.getElementById('txt-cpu-n1').setAttribute('fill', '#4ade80');
+  document.getElementById('bar-cpu-n1').setAttribute('width', '37');
+  document.getElementById('bar-cpu-n1').setAttribute('fill', '#38bdf8');
+  document.getElementById('rect-proc-n1').setAttribute('fill', '#0f172a');
+  document.getElementById('rect-proc-n1').setAttribute('stroke', '#334155');
+  document.getElementById('txt-proc-n1').textContent = 'RAM Libre (Esperando proceso)';
+  document.getElementById('txt-proc-n1').setAttribute('fill', '#64748b');
 
-  document.getElementById('flecha-mig-p4').setAttribute('stroke', '#334155');
+  // Reset Nodo 2
+  document.getElementById('chasis-n2').setAttribute('stroke', '#4ade80');
+  document.getElementById('txt-cpu-n2').textContent = 'CPU: 12%';
+  document.getElementById('bar-cpu-n2').setAttribute('width', '30');
+  document.getElementById('rect-proc-n2').setAttribute('fill', '#0f172a');
+  document.getElementById('rect-proc-n2').setAttribute('stroke', '#334155');
+  document.getElementById('txt-proc-n2').textContent = 'RAM Libre (Disponible)';
+  document.getElementById('txt-proc-n2').setAttribute('fill', '#64748b');
+
+  // Reset puentes y SSD
+  document.getElementById('bus-mig-p4').setAttribute('stroke', '#334155');
+  document.getElementById('ssd-n1-f1').setAttribute('stroke', '#34d399');
+  document.getElementById('ssd-n2-f1').setAttribute('stroke', '#38bdf8');
+
   document.getElementById('consola-p4').innerHTML = `
-    <div class="linea-log"><span class="log-hora">[INIT]</span> <span class="log-info">Clúster listo para demostrar integración 4.1 + 4.2.</span></div>`;
+    <div class="linea-log"><span class="log-hora">[INIT]</span> <span class="log-info">Clúster listo para demostrar la integración de los 4 bloques.</span></div>`;
+}
+
+function aplicarPasoIntegrado(numeroPaso) {
+  if (numeroPaso === 1) {
+    // PASO 1: B1 + B2 -> Usuario lanza app y se crea PCB en Nodo 1
+    encenderBloques(['chip-b1', 'chip-b2']);
+    document.getElementById('badge-p4').textContent = 'PASO 1 / 5';
+    document.getElementById('texto-p4').textContent = 'B1 + B2: El usuario abre la app en su laptop; NOD-0001 crea el proceso P-101 con su PCB en RAM y le asigna CPU.';
+    document.getElementById('txt-laptop-estado').textContent = 'Procesando /red/datos.csv...';
+    document.getElementById('barra-prog-laptop').setAttribute('width', '43');
+    document.getElementById('txt-prog-laptop').textContent = '25%';
+
+    document.getElementById('txt-cpu-n1').textContent = 'CPU: 42%';
+    document.getElementById('bar-cpu-n1').setAttribute('width', '104');
+    document.getElementById('rect-proc-n1').setAttribute('fill', '#1e3a8a');
+    document.getElementById('rect-proc-n1').setAttribute('stroke', '#60a5fa');
+    document.getElementById('txt-proc-n1').textContent = '⚡ P-101 [PCB + RAM] · Ejecutando';
+    document.getElementById('txt-proc-n1').setAttribute('fill', '#ffffff');
+
+    moverPulsoDatosP4(370, 100, 175, 250, '#38bdf8', 1100);
+    agregarLogP4('B1+B2', 'Usuario lanzó la app. P-101 creado en RAM de NOD-0001.', 'log-info');
+
+  } else if (numeroPaso === 2) {
+    // PASO 2: B3 + B4 (4.2) -> Lectura del archivo desde SSD local
+    encenderBloques(['chip-b3', 'chip-b4']);
+    document.getElementById('badge-p4').textContent = 'PASO 2 / 5';
+    document.getElementById('texto-p4').textContent = 'B3 + 4.2: P-101 lee /red/datos.csv directamente desde el SSD (Bloques F1 y F2 sincronizados por el DFS).';
+    document.getElementById('barra-prog-laptop').setAttribute('width', '86');
+    document.getElementById('txt-prog-laptop').textContent = '50%';
+    document.getElementById('ssd-n1-f1').setAttribute('stroke', '#fbbf24');
+
+    moverPulsoDatosP4(110, 355, 175, 270, '#4ade80', 1100);
+    agregarLogP4('B3+4.2', 'Lectura directa de F1 y F2 desde el SSD de NOD-0001.', 'log-ok');
+
+  } else if (numeroPaso === 3) {
+    // PASO 3: Sobrecarga en Nodo 1
+    encenderBloques(['chip-b2', 'chip-b4']);
+    document.getElementById('badge-p4').textContent = 'PASO 3 / 5';
+    document.getElementById('texto-p4').textContent = 'Alerta: Llegan otras tareas y NOD-0001 se satura al 96% de CPU. El planificador ordena migrar P-101.';
+    document.getElementById('chasis-n1').setAttribute('stroke', '#ef4444');
+    document.getElementById('chasis-n1').setAttribute('fill', '#26111a');
+    document.getElementById('led-n1').setAttribute('fill', '#ef4444');
+    document.getElementById('tit-n1').textContent = 'NOD-0001 (SATURADO 🔥)';
+    document.getElementById('txt-cpu-n1').textContent = 'CPU: 96%!';
+    document.getElementById('txt-cpu-n1').setAttribute('fill', '#f87171');
+    document.getElementById('bar-cpu-n1').setAttribute('width', '236');
+    document.getElementById('bar-cpu-n1').setAttribute('fill', '#ef4444');
+
+    agregarLogP4('ALERTA', 'NOD-0001 saturado al 96% de CPU. Solicitando balanceo.', 'log-alerta');
+
+  } else if (numeroPaso === 4) {
+    // PASO 4: B4 (4.1) -> Migración visual de la cápsula PCB por la red
+    encenderBloques(['chip-b2', 'chip-b4']);
+    document.getElementById('badge-p4').textContent = 'PASO 4 / 5';
+    document.getElementById('texto-p4').textContent = '4.1 en acción: La cápsula PCB de P-101 viaja por red hacia NOD-0002; Nodo 1 se libera y Nodo 2 retoma el proceso.';
+    document.getElementById('bus-mig-p4').setAttribute('stroke', '#fbbf24');
+    moverCapsulaPCB(175, 266, 565, 266, 1500);
+
+    timersP4.push(setTimeout(() => {
+      // Nodo 1 aliviado
+      document.getElementById('chasis-n1').setAttribute('stroke', '#38bdf8');
+      document.getElementById('chasis-n1').setAttribute('fill', '#111c34');
+      document.getElementById('led-n1').setAttribute('fill', '#4ade80');
+      document.getElementById('tit-n1').textContent = 'NOD-0001 (Estable)';
+      document.getElementById('txt-cpu-n1').textContent = 'CPU: 24%';
+      document.getElementById('txt-cpu-n1').setAttribute('fill', '#4ade80');
+      document.getElementById('bar-cpu-n1').setAttribute('width', '60');
+      document.getElementById('bar-cpu-n1').setAttribute('fill', '#38bdf8');
+      document.getElementById('rect-proc-n1').setAttribute('fill', '#0f172a');
+      document.getElementById('rect-proc-n1').setAttribute('stroke', '#334155');
+      document.getElementById('txt-proc-n1').textContent = 'RAM Liberada (P-101 migrado)';
+      document.getElementById('txt-proc-n1').setAttribute('fill', '#64748b');
+
+      // Nodo 2 recibe y reanuda P-101
+      document.getElementById('txt-cpu-n2').textContent = 'CPU: 45%';
+      document.getElementById('bar-cpu-n2').setAttribute('width', '110');
+      document.getElementById('rect-proc-n2').setAttribute('fill', '#4c1d95');
+      document.getElementById('rect-proc-n2').setAttribute('stroke', '#c084fc');
+      document.getElementById('txt-proc-n2').textContent = '⚡ P-101 [PCB] · Reanudado';
+      document.getElementById('txt-proc-n2').setAttribute('fill', '#ffffff');
+
+      document.getElementById('barra-prog-laptop').setAttribute('width', '130');
+      document.getElementById('txt-prog-laptop').textContent = '75%';
+    }, 1450));
+
+    agregarLogP4('4.1', 'Migración en vivo: PCB de P-101 transferido a NOD-0002.', 'log-warn');
+
+  } else if (numeroPaso === 5) {
+    // PASO 5: B1 + B2 + B3 + B4 -> Lectura local en Nodo 2 y 100% transparente en Laptop
+    encenderBloques(['chip-b1', 'chip-b2', 'chip-b3', 'chip-b4']);
+    document.getElementById('badge-p4').textContent = 'PASO 5 / 5';
+    document.getElementById('texto-p4').textContent = 'Integración total: En NOD-0002, P-101 termina de leer /red/datos.csv desde su réplica SSD y el usuario ve 100% sin notar el cambio.';
+    document.getElementById('ssd-n2-f1').setAttribute('stroke', '#fbbf24');
+    moverPulsoDatosP4(565, 355, 370, 90, '#4ade80', 1300);
+
+    document.getElementById('rect-proc-n2').setAttribute('fill', '#14532d');
+    document.getElementById('rect-proc-n2').setAttribute('stroke', '#4ade80');
+    document.getElementById('txt-proc-n2').textContent = '✅ P-101 Completado (100%)';
+    document.getElementById('barra-prog-laptop').setAttribute('width', '172');
+    document.getElementById('txt-prog-laptop').textContent = '100%';
+    document.getElementById('txt-laptop-estado').textContent = '✅ Análisis terminado · Transparencia total';
+
+    agregarLogP4('4.2', 'P-101 leyó la misma ruta /red/datos.csv desde réplica de NOD-0002.', 'log-ok');
+    agregarLogP4('EXITO', 'Los 4 bloques integrados sin interrupción para el usuario.', 'log-ok');
+  }
+}
+
+function siguientePasoIntegrado() {
+  limpiarAnimacionesP4();
+  if (pasoActualP4 >= 5) {
+    reiniciarEscenarioIntegrado();
+    return;
+  }
+  pasoActualP4++;
+  aplicarPasoIntegrado(pasoActualP4);
 }
 
 function ejecutarEscenarioIntegrado() {
   reiniciarEscenarioIntegrado();
-
-  // Paso 1: Arranca proceso en Nodo 1 leyendo archivo DFS
-  document.getElementById('badge-p4').textContent = 'PASO 1 / 4';
-  document.getElementById('texto-p4').textContent = '4.1 + 4.2: El proceso P-101 inicia en Nodo 1 y abre el archivo compartido /red/datos.csv.';
-  document.getElementById('proc-int-n1').textContent = '⚡ Corriendo: P-101 (40%)';
-  agregarLogP4('4.1', 'Proceso P-101 iniciado en NOD-0001.', 'log-info');
-  agregarLogP4('4.2', 'P-101 abre /red/datos.csv usando el espacio de nombres global.', 'log-ok');
-
-  // Paso 2: Sobrecarga en Nodo 1
-  timersP4.push(setTimeout(() => {
-    document.getElementById('badge-p4').textContent = 'PASO 2 / 4';
-    document.getElementById('texto-p4').textContent = 'Alerta: Nodo 1 se sobrecarga al 95% de CPU. El planificador distribuido decide mover P-101.';
-    document.getElementById('box-int-n1').setAttribute('stroke', '#ef4444');
-    document.getElementById('box-int-n1').setAttribute('fill', '#2a1219');
-    document.getElementById('tit-int-n1').textContent = 'NOD-0001 (SOBRECARGADO)';
-    agregarLogP4('ALERTA', 'NOD-0001 al 95% de CPU. Solicitando migración.', 'log-alerta');
-  }, 2000));
-
-  // Paso 3: Migración del proceso (4.1)
-  timersP4.push(setTimeout(() => {
-    document.getElementById('badge-p4').textContent = 'PASO 3 / 4';
-    document.getElementById('texto-p4').textContent = '4.1 en acción: Se migra el PCB y estado de P-101 por red hacia Nodo 2 sin perder su avance.';
-    document.getElementById('flecha-mig-p4').setAttribute('stroke', '#fbbf24');
-    document.getElementById('proc-int-n1').textContent = 'Proceso: Liberado (Migrado)';
-    document.getElementById('proc-int-n2').textContent = '⚡ Corriendo: P-101 (Reanudado)';
-    agregarLogP4('4.1', 'Migración completada: P-101 reanudado en NOD-0002.', 'log-warn');
-  }, 4200));
-
-  // Paso 4: Lectura transparente del archivo en Nodo 2 (4.2)
-  timersP4.push(setTimeout(() => {
-    document.getElementById('badge-p4').textContent = 'PASO 4 / 4';
-    document.getElementById('texto-p4').textContent = '4.2 en acción: En Nodo 2, P-101 sigue leyendo /red/datos.csv desde la réplica local y termina al 100%.';
-    document.getElementById('box-int-n2').setAttribute('stroke', '#4ade80');
-    document.getElementById('proc-int-n2').textContent = '✅ P-101 Finalizado (100%)';
-    document.getElementById('arch-int-n2').textContent = 'DFS: Lectura local OK ✓';
-    agregarLogP4('4.2', 'P-101 accedió a la misma ruta /red/datos.csv en NOD-0002.', 'log-ok');
-    agregarLogP4('FIN', 'Integración exitosa: transparencia total para el usuario.', 'log-ok');
-  }, 6400));
+  const tiempos = [0, 2600, 5200, 7800, 10800];
+  tiempos.forEach((ms, idx) => {
+    timersP4.push(setTimeout(() => {
+      pasoActualP4 = idx + 1;
+      aplicarPasoIntegrado(pasoActualP4);
+    }, ms));
+  });
 }
 
 /* Inicialización */
