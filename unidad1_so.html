@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unidad 1 · Introducción a los Sistemas Operativos</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Calibri, sans-serif;
+      background: radial-gradient(circle at top, #0f172a 0%, #050914 100%);
+      color: #f1f5f9;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Barra superior */
+    header {
+      background: linear-gradient(90deg, #0f2547 0%, #0369a1 55%, #b45309 100%);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .marca h1 {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.4px;
+    }
+    .marca p {
+      font-size: 12px;
+      color: #e0f2fe;
+      margin-top: 2px;
+    }
+
+    .nav-escenas { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-nav {
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+    .btn-nav:hover {
+      background: #1e293b;
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+    .btn-nav.activo {
+      background: #0284c7;
+      border-color: #7dd3fc;
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.5);
+    }
+
+    main {
+      flex: 1;
+      padding: 20px 26px;
+      max-width: 1380px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .escena { display: none; animation: aparecer 0.35s ease; }
+    .escena.activa { display: block; }
+    @keyframes aparecer {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .encabezado-escena {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 16px;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .encabezado-escena h2 { font-size: 21px; color: #ffffff; }
+    .etiqueta-bloque {
+      background: rgba(2, 132, 199, 0.35);
+      border: 1px solid #38bdf8;
+      color: #bae6fd;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.42fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+    .panel {
+      background: rgba(17, 25, 46, 0.92);
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    .panel h3 {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #38bdf8;
+    }
+
+    .fila-botones { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-accion {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-accion:hover { background: #334155; transform: translateY(-1px); }
+    .btn-accion.seleccionado { background: #0284c7; border-color: #7dd3fc; color: #ffffff; }
+    .btn-verde { background: #14532d; border-color: #4ade80; color: #dcfce7; }
+    .btn-verde:hover { background: #166534; }
+    .btn-rojo { background: #7f1d1d; border-color: #f87171; color: #fee2e2; }
+    .btn-rojo:hover { background: #991b1b; }
+    .btn-ambar { background: #78350f; border-color: #fbbf24; color: #fef3c7; }
+    .btn-ambar:hover { background: #92400e; }
+
+    .tarjeta-guia {
+      background: #16213b;
+      border-left: 4px solid #38bdf8;
+      padding: 11px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.22s;
+    }
+    .tarjeta-guia.resaltada {
+      background: #1b2d4f;
+      border-left-color: #fbbf24;
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.22);
+    }
+    .tarjeta-guia h4 { font-size: 14px; color: #ffffff; margin-bottom: 3px; }
+    .tarjeta-guia p { font-size: 12.5px; color: #cbd5e1; line-height: 1.4; }
+
+    /* Línea del tiempo 1.2 */
+    .barra-tiempo {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      position: relative;
+    }
+    .hito-btn {
+      background: #0f172a;
+      border: 1.5px solid #334155;
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.22s;
+      color: #cbd5e1;
+    }
+    .hito-btn:hover { border-color: #38bdf8; transform: translateY(-2px); }
+    .hito-btn.activo {
+      background: linear-gradient(180deg, #1e3a8a 0%, #0f2547 100%);
+      border-color: #fbbf24;
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.3);
+    }
+    .hito-anio { font-size: 11px; color: #fbbf24; font-weight: 800; display: block; }
+    .hito-tit { font-size: 12px; font-weight: 700; margin-top: 2px; display: block; }
+
+    .linea-animada {
+      stroke-dasharray: 6 4;
+      animation: flujoLinea 1s linear infinite;
+    }
+    @keyframes flujoLinea {
+      to { stroke-dashoffset: -20; }
+    }
+    .pulso-suave { animation: pulso 1.8s infinite; }
+    @keyframes pulso {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    /* Botones de módulos 1.4 en SVG */
+    .modulo-svg { cursor: pointer; transition: opacity 0.2s; }
+    .modulo-svg:hover { opacity: 0.88; }
+
+    footer {
+      background: #0a1020;
+      border-top: 1px solid #1e293b;
+      padding: 8px 24px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #94a3b8;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    @media (max-width: 1024px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .barra-tiempo { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="marca">
+      <h1>BLOQUE 1 · INTRODUCCIÓN A LOS SISTEMAS OPERATIVOS</h1>
+      <p>Facultad de Ingeniería · Jorge Díaz · Presentación Interactiva</p>
+    </div>
+    <nav class="nav-escenas">
+      <button class="btn-nav activo" onclick="cambiarEscena(0)">1.1 Concepto y Características</button>
+      <button class="btn-nav" onclick="cambiarEscena(1)">1.2 Historia (Línea del Tiempo)</button>
+      <button class="btn-nav" onclick="cambiarEscena(2)">1.3 Clasificación</button>
+      <button class="btn-nav" onclick="cambiarEscena(3)">1.4 Componentes Actuales</button>
+      <a href="index.html" class="btn-nav" style="text-decoration:none; background:#801828; border-color:#fda4af; color:#ffffff;">← Volver a DFS</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ==================== ESCENA 1: 1.1 CONCEPTO Y CARACTERÍSTICAS ==================== -->
+    <section class="escena activa" id="escena-0">
+      <div class="encabezado-escena">
+        <h2>1.1 Concepto y Características de los Sistemas Operativos</h2>
+        <span class="etiqueta-bloque">INTERMEDIARIO USUARIO ↔ HARDWARE</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3>¿Cómo actúa el Sistema Operativo?</h3>
+          <div class="fila-botones">
+            <button class="btn-accion btn-verde" onclick="simularPeticionSO('guardar')">▶ Simular: Guardar Archivo</button>
+            <button class="btn-accion btn-ambar" onclick="simularPeticionSO('imprimir')">▶ Simular: Usar CPU / RAM</button>
+          </div>
+
+          <svg viewBox="0 0 640 315" style="width:100%; background:#0b1222; border-radius:10px; border:1px solid #1e293b;">
+            <!-- Capa 1: Usuario -->
+            <rect x="190" y="16" width="260" height="48" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+            <text x="320" y="45" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="700">👤 Usuario (Órdenes y Clics)</text>
+
+            <!-- Capa 2: Aplicaciones -->
+            <rect x="115" y="92" width="410" height="48" rx="10" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2" />
+            <text x="320" y="121" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">📱 Aplicaciones (Navegador · Word · Juegos · Compilador)</text>
+
+            <!-- Capa 3: Sistema Operativo -->
+            <rect id="caja-so-central" x="75" y="168" width="490" height="58" rx="12" fill="#0f766e" stroke="#2dd4bf" stroke-width="2.8" />
+            <text x="320" y="193" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">⚙️ SISTEMA OPERATIVO (El Puente)</text>
+            <text id="sub-so-accion" x="320" y="213" text-anchor="middle" fill="#ccfbf1" font-size="11.5">Traduce peticiones y reparte recursos de forma segura</text>
+
+            <!-- Capa 4: Hardware -->
+            <rect x="75" y="254" width="110" height="46" rx="8" fill="#16213b" stroke="#fbbf24" stroke-width="2" />
+            <text x="130" y="282" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">CPU</text>
+
+            <rect x="202" y="254" width="110" height="46" rx="8" fill="#16213b" stroke="#fbbf24" stroke-width="2" />
+            <text x="257" y="282" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">Memoria RAM</text>
+
+            <rect x="328" y="254" width="110" height="46" rx="8" fill="#16213b" stroke="#fbbf24" stroke-width="2" />
+            <text x="383" y="282" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">Disco / SSD</text>
+
+            <rect x="455" y="254" width="110" height="46" rx="8" fill="#16213b" stroke="#fbbf24" stroke-width="2" />
+            <text x="510" y="282" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">Red y E/S</text>
+
+            <!-- Flechas verticales -->
+            <path d="M 320 64 L 320 92" stroke="#38bdf8" stroke-width="2.5" class="linea-animada" />
+            <path d="M 320 140 L 320 168" stroke="#60a5fa" stroke-width="2.5" class="linea-animada" />
+            <path d="M 130 226 L 130 254 M 257 226 L 257 254 M 383 226 L 383 254 M 510 226 L 510 254" stroke="#fbbf24" stroke-width="2" />
+
+            <!-- Partícula animada por JS -->
+            <circle id="pulso-so" r="6.5" fill="#4ade80" style="display:none;" />
+          </svg>
+        </div>
+
+        <div class="panel">
+          <h3>Características Clave (Haz clic para resaltar)</h3>
+          <div class="tarjeta-guia resaltada" onclick="resaltarGuia(this)">
+            <h4>1. Intermediario / Máquina Extendida</h4>
+            <p>Oculta la complejidad del hardware para que usar la computadora sea sencillo.</p>
+          </div>
+          <div class="tarjeta-guia" onclick="resaltarGuia(this)">
+            <h4>2. Administrador de Recursos</h4>
+            <p>Reparte CPU, RAM, disco y red de forma justa entre todos los programas.</p>
+          </div>
+          <div class="tarjeta-guia" onclick="resaltarGuia(this)">
+            <h4>3. Concurrencia y Eficiencia</h4>
+            <p>Permite abrir múltiples tareas a la vez aprovechando al máximo el equipo.</p>
+          </div>
+          <div class="tarjeta-guia" onclick="resaltarGuia(this)">
+            <h4>4. Seguridad y Protección</h4>
+            <p>Aísla procesos y controla permisos para que una app no dañe a otra ni al sistema.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ESCENA 2: 1.2 HISTORIA (LÍNEA DEL TIEMPO) ==================== -->
+    <section class="escena" id="escena-1">
+      <div class="encabezado-escena">
+        <h2>1.2 Historia y Evolución de los Sistemas Operativos</h2>
+        <span class="etiqueta-bloque">LÍNEA DEL TIEMPO INTERACTIVA · 5 GENERACIONES</span>
+      </div>
+
+      <div class="panel" style="margin-bottom:16px;">
+        <div class="barra-tiempo">
+          <div class="hito-btn activo" onclick="mostrarGeneracion(0, this)">
+            <span class="hito-anio">1945 – 1955</span>
+            <span class="hito-tit">1ª Gen: Tubos de Vacío</span>
+          </div>
+          <div class="hito-btn" onclick="mostrarGeneracion(1, this)">
+            <span class="hito-anio">1955 – 1965</span>
+            <span class="hito-tit">2ª Gen: Transistores</span>
+          </div>
+          <div class="hito-btn" onclick="mostrarGeneracion(2, this)">
+            <span class="hito-anio">1965 – 1980</span>
+            <span class="hito-tit">3ª Gen: Circuitos / UNIX</span>
+          </div>
+          <div class="hito-btn" onclick="mostrarGeneracion(3, this)">
+            <span class="hito-anio">1980 – 2000</span>
+            <span class="hito-tit">4ª Gen: PC e Interfaz</span>
+          </div>
+          <div class="hito-btn" onclick="mostrarGeneracion(4, this)">
+            <span class="hito-anio">2000 – Hoy</span>
+            <span class="hito-tit">5ª Gen: Móvil y Nube</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3 id="titulo-vector-gen">Ilustración Vectorial · 1ª Generación (1945–1955)</h3>
+          <svg id="svg-historia" viewBox="0 0 600 265" style="width:100%; background:#0b1222; border-radius:10px; border:1px solid #1e293b;">
+            <!-- Gen 1: Tubos de vacío -->
+            <g id="vec-gen-0">
+              <rect x="130" y="38" width="340" height="190" rx="14" fill="#16213b" stroke="#fbbf24" stroke-width="2" />
+              <text x="300" y="65" text-anchor="middle" fill="#fde68a" font-size="13" font-weight="700">ENIAC · Tablero de Cables y Tubos de Vacío</text>
+              <!-- 3 bulbos vectoriales -->
+              <rect x="180" y="90" width="52" height="82" rx="24" fill="#1e293b" stroke="#fbbf24" stroke-width="2" />
+              <circle cx="206" cy="128" r="10" fill="#f59e0b" class="pulso-suave" />
+              <rect x="274" y="90" width="52" height="82" rx="24" fill="#1e293b" stroke="#fbbf24" stroke-width="2" />
+              <circle cx="300" cy="128" r="10" fill="#f59e0b" class="pulso-suave" />
+              <rect x="368" y="90" width="52" height="82" rx="24" fill="#1e293b" stroke="#fbbf24" stroke-width="2" />
+              <circle cx="394" cy="128" r="10" fill="#f59e0b" class="pulso-suave" />
+              <text x="300" y="205" text-anchor="middle" fill="#94a3b8" font-size="12">Sin Sistema Operativo · Programación manual en lenguaje máquina</text>
+            </g>
+
+            <!-- Gen 2: Tarjetas perforadas / Lotes -->
+            <g id="vec-gen-1" style="display:none;">
+              <rect x="115" y="45" width="370" height="175" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2.2" />
+              <text x="300" y="75" text-anchor="middle" fill="#7dd3fc" font-size="13" font-weight="700">Tarjeta Perforada · Procesamiento por Lotes (Batch)</text>
+              <g fill="#38bdf8">
+                <rect x="150" y="100" width="16" height="24" rx="2" />
+                <rect x="185" y="128" width="16" height="24" rx="2" />
+                <rect x="220" y="100" width="16" height="24" rx="2" />
+                <rect x="255" y="100" width="16" height="24" rx="2" />
+                <rect x="290" y="128" width="16" height="24" rx="2" />
+                <rect x="325" y="100" width="16" height="24" rx="2" />
+                <rect x="360" y="128" width="16" height="24" rx="2" />
+                <rect x="395" y="100" width="16" height="24" rx="2" />
+                <rect x="430" y="128" width="16" height="24" rx="2" />
+              </g>
+              <text x="300" y="195" text-anchor="middle" fill="#cbd5e1" font-size="12">Transistores · Cintas magnéticas · Primeros monitores residentes</text>
+            </g>
+
+            <!-- Gen 3: Circuitos integrados / Multiprogramación / UNIX -->
+            <g id="vec-gen-2" style="display:none;">
+              <rect x="215" y="38" width="170" height="90" rx="10" fill="#134e4a" stroke="#2dd4bf" stroke-width="2.5" />
+              <text x="300" y="78" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">MAINFRAME</text>
+              <text x="300" y="99" text-anchor="middle" fill="#99f6e4" font-size="11">IBM 360 · UNIX (1969)</text>
+              <path d="M 245 128 L 135 182 M 300 128 L 300 182 M 355 128 L 465 182" stroke="#2dd4bf" stroke-width="2" class="linea-animada" />
+              <rect x="75" y="182" width="120" height="46" rx="8" fill="#16213b" stroke="#60a5fa" />
+              <text x="135" y="210" text-anchor="middle" fill="#e2e8f0" font-size="11.5">Terminal 1</text>
+              <rect x="240" y="182" width="120" height="46" rx="8" fill="#16213b" stroke="#60a5fa" />
+              <text x="300" y="210" text-anchor="middle" fill="#e2e8f0" font-size="11.5">Terminal 2</text>
+              <rect x="405" y="182" width="120" height="46" rx="8" fill="#16213b" stroke="#60a5fa" />
+              <text x="465" y="210" text-anchor="middle" fill="#e2e8f0" font-size="11.5">Terminal 3</text>
+            </g>
+
+            <!-- Gen 4: PC e Interfaz Gráfica -->
+            <g id="vec-gen-3" style="display:none;">
+              <rect x="175" y="32" width="250" height="162" rx="12" fill="#1e293b" stroke="#60a5fa" stroke-width="2.5" />
+              <rect x="192" y="48" width="216" height="118" rx="6" fill="#0f2547" stroke="#38bdf8" />
+              <!-- Ventanas GUI -->
+              <rect x="208" y="64" width="90" height="58" rx="4" fill="#1d4ed8" stroke="#93c5fd" />
+              <rect x="285" y="88" width="108" height="62" rx="4" fill="#0f766e" stroke="#5eead4" />
+              <text x="339" y="123" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">Ventanas GUI</text>
+              <rect x="265" y="194" width="70" height="18" fill="#475569" />
+              <rect x="225" y="212" width="150" height="12" rx="4" fill="#64748b" />
+              <text x="300" y="246" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="700">MS-DOS · Windows · Mac OS · Linux (1991)</text>
+            </g>
+
+            <!-- Gen 5: Móviles, Nube y Sistemas Distribuidos -->
+            <g id="vec-gen-4" style="display:none;">
+              <ellipse cx="300" cy="82" rx="125" ry="44" fill="#1e3a8a" stroke="#38bdf8" stroke-width="2.5" />
+              <text x="300" y="79" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="800">☁️ NUBE Y CLÚSTERES</text>
+              <text x="300" y="98" text-anchor="middle" fill="#bae6fd" font-size="11">Contenedores · IA · Sistemas Distribuidos</text>
+              <path d="M 230 122 L 155 178 M 300 126 L 300 178 M 370 122 L 445 178" stroke="#4ade80" stroke-width="2.2" class="linea-animada" />
+              <rect x="115" y="178" width="80" height="58" rx="10" fill="#14532d" stroke="#4ade80" />
+              <text x="155" y="212" text-anchor="middle" fill="#dcfce7" font-size="11.5" font-weight="700">Android</text>
+              <rect x="260" y="178" width="80" height="58" rx="10" fill="#3b0764" stroke="#c084fc" />
+              <text x="300" y="212" text-anchor="middle" fill="#f3e8ff" font-size="11.5" font-weight="700">iOS</text>
+              <rect x="405" y="178" width="85" height="58" rx="10" fill="#78350f" stroke="#fbbf24" />
+              <text x="447" y="212" text-anchor="middle" fill="#fef3c7" font-size="11.5" font-weight="700">IoT / Edge</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="panel" id="panel-info-gen">
+          <h3>Hito Histórico</h3>
+          <div class="tarjeta-guia resaltada">
+            <h4>Hardware Dominante</h4>
+            <p>Tubos de vacío y tableros de cables. Máquinas enormes que ocupaban cuartos completos.</p>
+          </div>
+          <div class="tarjeta-guia">
+            <h4>¿Había Sistema Operativo?</h4>
+            <p>No. Un solo operador reservaba la máquina y la programaba directo en binario.</p>
+          </div>
+          <div class="tarjeta-guia">
+            <h4>Aporte Clave</h4>
+            <p>Demostró la necesidad de automatizar tareas repetitivas para no desperdiciar CPU.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ESCENA 3: 1.3 CLASIFICACIÓN ==================== -->
+    <section class="escena" id="escena-2">
+      <div class="encabezado-escena">
+        <h2>1.3 Clasificación y Arquitecturas de Sistemas Operativos</h2>
+        <span class="etiqueta-bloque">MONOLÍTICO · CAPAS · CLIENTE-SERVIDOR · MÁQUINA VIRTUAL</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Explora cada Arquitectura</h3>
+          <div class="fila-botones">
+            <button class="btn-accion seleccionado" onclick="cambiarArquitectura('mono', this)">Monolítico</button>
+            <button class="btn-accion" onclick="cambiarArquitectura('capas', this)">Por Capas</button>
+            <button class="btn-accion" onclick="cambiarArquitectura('cs', this)">Cliente-Servidor</button>
+            <button class="btn-accion" onclick="cambiarArquitectura('vm', this)">Máquina Virtual</button>
+            <button class="btn-accion btn-rojo" onclick="probarFalloArq()">⚡ Probar Fallo de Driver</button>
+          </div>
+
+          <svg viewBox="0 0 620 295" style="width:100%; background:#0b1222; border-radius:10px; border:1px solid #1e293b;">
+            <!-- 1. Monolítico -->
+            <g id="arq-mono">
+              <rect x="65" y="22" width="490" height="50" rx="8" fill="#1e3a8a" stroke="#60a5fa" />
+              <text x="310" y="52" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">Modo Usuario (Aplicaciones)</text>
+              <rect id="bloque-mono" x="65" y="92" width="490" height="130" rx="12" fill="#134e4a" stroke="#2dd4bf" stroke-width="2.5" />
+              <text id="txt-mono-estado" x="310" y="122" text-anchor="middle" fill="#5eead4" font-size="13.5" font-weight="800">MODO NÚCLEO (TODO EN UN SOLO BLOQUE)</text>
+              <rect x="90" y="142" width="130" height="58" rx="8" fill="#0f172a" stroke="#38bdf8" />
+              <text x="155" y="176" text-anchor="middle" fill="#e2e8f0" font-size="11.5">Archivos</text>
+              <rect x="245" y="142" width="130" height="58" rx="8" fill="#0f172a" stroke="#38bdf8" />
+              <text x="310" y="176" text-anchor="middle" fill="#e2e8f0" font-size="11.5">Memoria / CPU</text>
+              <rect id="driver-mono" x="400" y="142" width="130" height="58" rx="8" fill="#0f172a" stroke="#38bdf8" />
+              <text x="465" y="176" text-anchor="middle" fill="#e2e8f0" font-size="11.5">Drivers E/S</text>
+              <rect x="65" y="238" width="490" height="38" rx="8" fill="#1e293b" stroke="#fbbf24" />
+              <text x="310" y="262" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">Hardware Físico</text>
+            </g>
+
+            <!-- 2. Por Capas -->
+            <g id="arq-capas" style="display:none;">
+              <rect x="85" y="22" width="450" height="44" rx="8" fill="#1e3a8a" stroke="#60a5fa" />
+              <text x="310" y="49" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700">Capa 4 · Interfaz de Usuario</text>
+              <rect x="110" y="76" width="400" height="44" rx="8" fill="#1d4ed8" stroke="#93c5fd" />
+              <text x="310" y="103" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700">Capa 3 · Entrada / Salida (E/S)</text>
+              <rect x="135" y="130" width="350" height="44" rx="8" fill="#0f766e" stroke="#2dd4bf" />
+              <text x="310" y="157" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700">Capa 2 · Gestión de Memoria</text>
+              <rect x="160" y="184" width="300" height="44" rx="8" fill="#78350f" stroke="#fbbf24" />
+              <text x="310" y="211" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700">Capa 1 · Planificación de CPU</text>
+              <rect x="185" y="238" width="250" height="40" rx="8" fill="#1e293b" stroke="#94a3b8" />
+              <text x="310" y="263" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">Capa 0 · Hardware</text>
+            </g>
+
+            <!-- 3. Cliente-Servidor (Microkernel) -->
+            <g id="arq-cs" style="display:none;">
+              <text x="310" y="26" text-anchor="middle" fill="#93c5fd" font-size="11.5" font-weight="700">MODO USUARIO (SERVICIOS AISLADOS)</text>
+              <rect x="55" y="42" width="125" height="62" rx="8" fill="#1e3a8a" stroke="#60a5fa" />
+              <text x="117" y="77" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">App Cliente</text>
+              <rect x="205" y="42" width="125" height="62" rx="8" fill="#14532d" stroke="#4ade80" />
+              <text x="267" y="77" text-anchor="middle" fill="#dcfce7" font-size="11.5" font-weight="700">Serv. Archivos</text>
+              <rect id="driver-cs" x="355" y="42" width="125" height="62" rx="8" fill="#14532d" stroke="#4ade80" />
+              <text id="txt-driver-cs" x="417" y="77" text-anchor="middle" fill="#dcfce7" font-size="11.5" font-weight="700">Serv. Drivers</text>
+              <rect x="500" y="42" width="85" height="62" rx="8" fill="#14532d" stroke="#4ade80" />
+              <text x="542" y="77" text-anchor="middle" fill="#dcfce7" font-size="11.5" font-weight="700">Red</text>
+
+              <path d="M 117 104 L 117 162 M 267 104 L 267 162 M 417 104 L 417 162 M 542 104 L 542 162" stroke="#38bdf8" stroke-width="2" class="linea-animada" />
+
+              <rect x="55" y="162" width="530" height="58" rx="10" fill="#4c1d95" stroke="#c084fc" stroke-width="2.5" />
+              <text x="320" y="196" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="800">MICROKERNEL (Solo paso de mensajes y CPU básica)</text>
+
+              <rect x="55" y="238" width="530" height="38" rx="8" fill="#1e293b" stroke="#fbbf24" />
+              <text x="320" y="262" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">Hardware Físico</text>
+            </g>
+
+            <!-- 4. Máquina Virtual -->
+            <g id="arq-vm" style="display:none;">
+              <rect x="55" y="34" width="160" height="115" rx="10" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2" />
+              <text x="135" y="65" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700">VM 1 · Linux</text>
+              <text x="135" y="92" text-anchor="middle" fill="#bae6fd" font-size="11">Apps + SO Invitado</text>
+              <text x="135" y="122" text-anchor="middle" fill="#86efac" font-size="10.5">● Aislada</text>
+
+              <rect x="230" y="34" width="160" height="115" rx="10" fill="#0f766e" stroke="#2dd4bf" stroke-width="2" />
+              <text x="310" y="65" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700">VM 2 · Windows</text>
+              <text x="310" y="92" text-anchor="middle" fill="#ccfbf1" font-size="11">Apps + SO Invitado</text>
+              <text x="310" y="122" text-anchor="middle" fill="#86efac" font-size="10.5">● Aislada</text>
+
+              <rect x="405" y="34" width="160" height="115" rx="10" fill="#3b0764" stroke="#c084fc" stroke-width="2" />
+              <text x="485" y="65" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700">VM 3 · Pruebas</text>
+              <text x="485" y="92" text-anchor="middle" fill="#e9d5ff" font-size="11">Apps + SO Invitado</text>
+              <text x="485" y="122" text-anchor="middle" fill="#86efac" font-size="10.5">● Aislada</text>
+
+              <rect x="55" y="168" width="510" height="52" rx="10" fill="#78350f" stroke="#fbbf24" stroke-width="2.5" />
+              <text x="310" y="199" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="800">HIPERVISOR (VirtualBox · VMware · KVM)</text>
+
+              <rect x="55" y="238" width="510" height="38" rx="8" fill="#1e293b" stroke="#94a3b8" />
+              <text x="310" y="262" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">Un Solo Hardware Físico Compartido</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="panel" id="panel-info-arq">
+          <h3>Detalle de Arquitectura</h3>
+          <div class="tarjeta-guia resaltada">
+            <h4>Sistema Monolítico</h4>
+            <p>Todo el SO corre en un solo bloque con máximos privilegios.</p>
+          </div>
+          <div class="tarjeta-guia">
+            <h4>Ventaja vs. Riesgo</h4>
+            <p>Muy rápido en rendimiento, pero si falla un driver puede tumbar todo el equipo.</p>
+          </div>
+          <div class="tarjeta-guia">
+            <h4>Ejemplos Reales</h4>
+            <p>MS-DOS, UNIX clásico y el núcleo base de Linux (con módulos cargables).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ESCENA 4: 1.4 COMPONENTES ACTUALES ==================== -->
+    <section class="escena" id="escena-3">
+      <div class="encabezado-escena">
+        <h2>1.4 Componentes de un Sistema Operativo Actual</h2>
+        <span class="etiqueta-bloque">MAPA INTERACTIVO · HAZ CLIC EN CADA MÓDULO</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Arquitectura Modular (Windows 11 / Linux / macOS)</h3>
+          <svg viewBox="0 0 640 320" style="width:100%; background:#0b1222; border-radius:10px; border:1px solid #1e293b;">
+            <!-- Líneas hacia el Kernel -->
+            <path d="M 320 160 L 125 65" stroke="#334155" stroke-width="2.2" id="lin-c-0" />
+            <path d="M 320 160 L 320 48" stroke="#334155" stroke-width="2.2" id="lin-c-1" />
+            <path d="M 320 160 L 515 65" stroke="#334155" stroke-width="2.2" id="lin-c-2" />
+            <path d="M 320 160 L 115 255" stroke="#334155" stroke-width="2.2" id="lin-c-3" />
+            <path d="M 320 160 L 320 272" stroke="#334155" stroke-width="2.2" id="lin-c-4" />
+            <path d="M 320 160 L 525 255" stroke="#334155" stroke-width="2.2" id="lin-c-5" />
+
+            <!-- Kernel Central -->
+            <circle cx="320" cy="160" r="56" fill="#0f766e" stroke="#2dd4bf" stroke-width="3" />
+            <text x="320" y="155" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">NÚCLEO</text>
+            <text x="320" y="174" text-anchor="middle" fill="#ccfbf1" font-size="11">(Kernel)</text>
+
+            <!-- Módulos clickeables -->
+            <g class="modulo-svg" onclick="seleccionarComponente(0)">
+              <rect id="mod-0" x="40" y="34" width="165" height="52" rx="10" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2.5" />
+              <text x="122" y="65" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">1. Procesos (CPU)</text>
+            </g>
+            <g class="modulo-svg" onclick="seleccionarComponente(1)">
+              <rect id="mod-1" x="237" y="18" width="165" height="52" rx="10" fill="#16213b" stroke="#38bdf8" stroke-width="2" />
+              <text x="320" y="49" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">2. Memoria (RAM)</text>
+            </g>
+            <g class="modulo-svg" onclick="seleccionarComponente(2)">
+              <rect id="mod-2" x="435" y="34" width="165" height="52" rx="10" fill="#16213b" stroke="#38bdf8" stroke-width="2" />
+              <text x="517" y="65" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">3. Archivos (NTFS/ext4)</text>
+            </g>
+            <g class="modulo-svg" onclick="seleccionarComponente(3)">
+              <rect id="mod-3" x="35" y="232" width="165" height="52" rx="10" fill="#16213b" stroke="#38bdf8" stroke-width="2" />
+              <text x="117" y="263" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">4. Entrada / Salida</text>
+            </g>
+            <g class="modulo-svg" onclick="seleccionarComponente(4)">
+              <rect id="mod-4" x="237" y="250" width="165" height="52" rx="10" fill="#16213b" stroke="#38bdf8" stroke-width="2" />
+              <text x="320" y="281" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">5. Red y Seguridad</text>
+            </g>
+            <g class="modulo-svg" onclick="seleccionarComponente(5)">
+              <rect id="mod-5" x="440" y="232" width="165" height="52" rx="10" fill="#16213b" stroke="#38bdf8" stroke-width="2" />
+              <text x="522" y="263" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">6. Interfaz (GUI / CLI)</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="panel" id="panel-info-comp">
+          <h3>Componente Seleccionado</h3>
+          <div class="tarjeta-guia resaltada">
+            <h4>1. Gestor de Procesos (CPU)</h4>
+            <p>Crea, pausa y reparte turnos del procesador entre todos los programas abiertos.</p>
+          </div>
+          <div class="tarjeta-guia">
+            <h4>¿Dónde lo ves en tu PC?</h4>
+            <p>En el Administrador de Tareas de Windows o con el comando <code>htop</code> en Linux.</p>
+          </div>
+          <div class="tarjeta-guia">
+            <h4>Trabajo en Equipo</h4>
+            <p>Todos los módulos se coordinan a través del Kernel sin que el usuario lo note.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>💡 Usa las flechas <b>←</b> y <b>→</b> o los botones superiores · Señala con el puntero cada elemento al explicar</span>
+    <span>Unidad 1 · Introducción a los Sistemas Operativos</span>
+  </footer>
+
+  <script>
+    let escenaActual = 0;
+    const totalEscenas = 4;
+
+    function cambiarEscena(indice) {
+      escenaActual = indice;
+      document.querySelectorAll('.escena').forEach((el, i) => el.classList.toggle('activa', i === indice));
+      document.querySelectorAll('.btn-nav').forEach((btn, i) => {
+        if (btn.tagName === 'BUTTON') btn.classList.toggle('activo', i === indice);
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') cambiarEscena((escenaActual + 1) % totalEscenas);
+      if (e.key === 'ArrowLeft') cambiarEscena((escenaActual - 1 + totalEscenas) % totalEscenas);
+    });
+
+    function resaltarGuia(el) {
+      el.parentElement.querySelectorAll('.tarjeta-guia').forEach(t => t.classList.remove('resaltada'));
+      el.classList.add('resaltada');
+    }
+
+    /* 1.1 Simulación de petición al SO */
+    function simularPeticionSO(tipo) {
+      const pulso = document.getElementById('pulso-so');
+      const sub = document.getElementById('sub-so-accion');
+      pulso.style.display = 'block';
+      pulso.setAttribute('fill', tipo === 'guardar' ? '#4ade80' : '#fbbf24');
+      sub.textContent = tipo === 'guardar'
+        ? 'Traduciendo "Guardar" → permisos → escritura segura en Disco / SSD'
+        : 'Asignando turnos de CPU y bloques libres en Memoria RAM';
+
+      const xFin = tipo === 'guardar' ? 383 : 130;
+      let paso = 0;
+      const timer = setInterval(() => {
+        paso += 0.05;
+        if (paso <= 0.5) {
+          const p = paso * 2;
+          pulso.setAttribute('cx', 320);
+          pulso.setAttribute('cy', 40 + (195 - 40) * p);
+        } else if (paso <= 1) {
+          const p = (paso - 0.5) * 2;
+          pulso.setAttribute('cx', 320 + (xFin - 320) * p);
+          pulso.setAttribute('cy', 195 + (270 - 195) * p);
+        } else {
+          clearInterval(timer);
+          pulso.style.display = 'none';
+        }
+      }, 28);
+    }
+
+    /* 1.2 Línea del tiempo */
+    const datosGeneraciones = [
+      {
+        titulo: 'Ilustración Vectorial · 1ª Generación (1945–1955)',
+        tarjetas: [
+          ['Hardware Dominante', 'Tubos de vacío y tableros de cables. Máquinas enormes que ocupaban cuartos completos.'],
+          ['¿Había Sistema Operativo?', 'No. Un solo operador reservaba la máquina y la programaba directo en binario.'],
+          ['Aporte Clave', 'Demostró la necesidad de automatizar tareas repetitivas para no desperdiciar CPU.']
+        ]
+      },
+      {
+        titulo: 'Ilustración Vectorial · 2ª Generación (1955–1965)',
+        tarjetas: [
+          ['Hardware Dominante', 'Transistores y tarjetas perforadas: equipos más pequeños y confiables.'],
+          ['Procesamiento por Lotes (Batch)', 'Se juntaban varios trabajos en cinta para ejecutarlos uno tras otro sin pausas.'],
+          ['Aporte Clave', 'Nacen los primeros programas monitores (el inicio real de los SO).']
+        ]
+      },
+      {
+        titulo: 'Ilustración Vectorial · 3ª Generación (1965–1980)',
+        tarjetas: [
+          ['Hardware Dominante', 'Circuitos integrados y mainframes compartidos por varias terminales.'],
+          ['Multiprogramación y Tiempo Compartido', 'Varios usuarios trabajaban a la vez; mientras uno esperaba E/S, otro usaba la CPU.'],
+          ['Hito Histórico', 'Nace UNIX (1969), base filosófica de Linux, macOS y Android actuales.']
+        ]
+      },
+      {
+        titulo: 'Ilustración Vectorial · 4ª Generación (1980–2000)',
+        tarjetas: [
+          ['Computadoras Personales (PC)', 'Los microprocesadores llevaron la computadora a escuelas, oficinas y hogares.'],
+          ['Interfaz Gráfica (GUI)', 'Se pasa de comandos escritos (MS-DOS) a ventanas, iconos y ratón (Windows / Mac).'],
+          ['Software Libre', 'En 1991 surge el núcleo Linux, impulsando servidores y código abierto.']
+        ]
+      },
+      {
+        titulo: 'Ilustración Vectorial · 5ª Generación (2000–Actualidad)',
+        tarjetas: [
+          ['Movilidad y Conectividad', 'Android e iOS dominan teléfonos; Linux domina servidores y la nube.'],
+          ['Virtualización y Sistemas Distribuidos', 'Un equipo ejecuta múltiples SO en paralelo y varios nodos colaboran en red.'],
+          ['Tendencia Actual', 'Integración de seguridad avanzada, contenedores, IoT e Inteligencia Artificial.']
+        ]
+      }
+    ];
+
+    function mostrarGeneracion(idx, btn) {
+      document.querySelectorAll('.hito-btn').forEach(b => b.classList.remove('activo'));
+      btn.classList.add('activo');
+      [0, 1, 2, 3, 4].forEach(i => document.getElementById('vec-gen-' + i).style.display = i === idx ? 'block' : 'none');
+      const g = datosGeneraciones[idx];
+      document.getElementById('titulo-vector-gen').textContent = g.titulo;
+      document.getElementById('panel-info-gen').innerHTML = '<h3>Hito Histórico</h3>' + g.tarjetas.map((t, i) => `
+        <div class="tarjeta-guia ${i === 0 ? 'resaltada' : ''}" onclick="resaltarGuia(this)">
+          <h4>${t[0]}</h4>
+          <p>${t[1]}</p>
+        </div>`).join('');
+    }
+
+    /* 1.3 Clasificación */
+    let arqActual = 'mono';
+    let falloArq = false;
+    const infoArq = {
+      mono: [
+        ['Sistema Monolítico', 'Todo el SO corre en un solo bloque con máximos privilegios.'],
+        ['Ventaja vs. Riesgo', 'Muy rápido en rendimiento, pero si falla un driver puede tumbar todo el equipo.'],
+        ['Ejemplos Reales', 'MS-DOS, UNIX clásico y el núcleo base de Linux (con módulos).']
+      ],
+      capas: [
+        ['Sistema por Capas', 'Organiza el SO en niveles ordenados: cada capa solo habla con la inferior.'],
+        ['Ventaja', 'Fácil de diseñar, depurar y mantener por módulos separados.'],
+        ['Ejemplo Clásico', 'Sistema THE de Dijkstra y MULTICS.']
+      ],
+      cs: [
+        ['Cliente-Servidor (Microkernel)', 'El núcleo hace lo mínimo y los servicios corren aislados en modo usuario.'],
+        ['Alta Estabilidad', 'Si falla un servidor (como un driver), se reinicia solo sin apagar la PC.'],
+        ['Ejemplos Reales', 'MINIX, QNX (autos/industria) y bases de sistemas distribuidos.']
+      ],
+      vm: [
+        ['Máquina Virtual', 'Un hipervisor crea copias virtuales del hardware para correr varios SO a la vez.'],
+        ['Aislamiento Total', 'Ideal para servidores en la nube, pruebas y ciberseguridad.'],
+        ['Ejemplos Reales', 'VMware, VirtualBox, Hyper-V y KVM.']
+      ]
+    };
+
+    function cambiarArquitectura(tipo, btn) {
+      arqActual = tipo;
+      falloArq = false;
+      restaurarColoresFallo();
+      btn.parentElement.querySelectorAll('.btn-accion').forEach(b => {
+        if (!b.classList.contains('btn-rojo')) b.classList.remove('seleccionado');
+      });
+      btn.classList.add('seleccionado');
+      ['mono', 'capas', 'cs', 'vm'].forEach(k => document.getElementById('arq-' + k).style.display = k === tipo ? 'block' : 'none');
+      document.getElementById('panel-info-arq').innerHTML = '<h3>Detalle de Arquitectura</h3>' + infoArq[tipo].map((t, i) => `
+        <div class="tarjeta-guia ${i === 0 ? 'resaltada' : ''}" onclick="resaltarGuia(this)">
+          <h4>${t[0]}</h4>
+          <p>${t[1]}</p>
+        </div>`).join('');
+    }
+
+    function restaurarColoresFallo() {
+      document.getElementById('bloque-mono').setAttribute('fill', '#134e4a');
+      document.getElementById('bloque-mono').setAttribute('stroke', '#2dd4bf');
+      document.getElementById('txt-mono-estado').textContent = 'MODO NÚCLEO (TODO EN UN SOLO BLOQUE)';
+      document.getElementById('driver-cs').setAttribute('fill', '#14532d');
+      document.getElementById('driver-cs').setAttribute('stroke', '#4ade80');
+      document.getElementById('txt-driver-cs').textContent = 'Serv. Drivers';
+    }
+
+    function probarFalloArq() {
+      falloArq = !falloArq;
+      if (!falloArq) { restaurarColoresFallo(); return; }
+      if (arqActual === 'mono') {
+        document.getElementById('bloque-mono').setAttribute('fill', '#7f1d1d');
+        document.getElementById('bloque-mono').setAttribute('stroke', '#f87171');
+        document.getElementById('txt-mono-estado').textContent = '✖ FALLO DE DRIVER → PANTALLA AZUL / KERNEL PANIC';
+      } else if (arqActual === 'cs') {
+        document.getElementById('driver-cs').setAttribute('fill', '#7f1d1d');
+        document.getElementById('driver-cs').setAttribute('stroke', '#f87171');
+        document.getElementById('txt-driver-cs').textContent = 'Reiniciando...';
+      } else {
+        alert('Esta prueba de fallo de driver compara visualmente Monolítico vs. Cliente-Servidor.');
+        falloArq = false;
+      }
+    }
+
+    /* 1.4 Componentes Actuales */
+    const infoComp = [
+      ['1. Gestor de Procesos (CPU)', 'Crea, pausa y reparte turnos del procesador entre todos los programas abiertos.', 'Administrador de Tareas en Windows o comando htop en Linux.'],
+      ['2. Gestor de Memoria (RAM)', 'Asigna espacio en RAM a cada app y usa memoria virtual cuando se llena.', 'Evita que un programa sobrescriba los datos de otro.'],
+      ['3. Sistema de Archivos', 'Organiza carpetas, rutas y bloques físicos en discos duros y SSD.', 'NTFS en Windows, ext4 en Linux y APFS en macOS.'],
+      ['4. Gestión de Entrada / Salida', 'Controla teclado, pantalla, USB, audio e impresoras mediante drivers.', 'Usa buffers para compensar la diferencia de velocidad con la CPU.'],
+      ['5. Red y Seguridad', 'Maneja Wi-Fi, Ethernet, sockets TCP/IP, usuarios, contraseñas y permisos.', 'Firewall integrado y control de acceso por cuentas.'],
+      ['6. Interfaz de Usuario (GUI / CLI)', 'Es la cara visible del SO: ventanas gráficas o terminal de comandos.', 'Escritorio de Windows 11, Linux Mint o consola Bash/PowerShell.']
+    ];
+
+    function seleccionarComponente(idx) {
+      for (let i = 0; i < 6; i++) {
+        const m = document.getElementById('mod-' + i);
+        const l = document.getElementById('lin-c-' + i);
+        m.setAttribute('fill', i === idx ? '#1e3a8a' : '#16213b');
+        m.setAttribute('stroke', i === idx ? '#fbbf24' : '#38bdf8');
+        l.setAttribute('stroke', i === idx ? '#fbbf24' : '#334155');
+        l.setAttribute('stroke-width', i === idx ? '3' : '2');
+      }
+      const c = infoComp[idx];
+      document.getElementById('panel-info-comp').innerHTML = `
+        <h3>Componente Seleccionado</h3>
+        <div class="tarjeta-guia resaltada">
+          <h4>${c[0]}</h4>
+          <p>${c[1]}</p>
+        </div>
+        <div class="tarjeta-guia">
+          <h4>Ejemplo Práctico</h4>
+          <p>${c[2]}</p>
+        </div>
+        <div class="tarjeta-guia">
+          <h4>Coordinación Central</h4>
+          <p>El Kernel sincroniza este módulo con el resto del hardware en tiempo real.</p>
+        </div>`;
+    }
+  </script>
+</body>
+</html>
