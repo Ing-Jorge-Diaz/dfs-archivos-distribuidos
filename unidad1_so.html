@@ -105,7 +105,7 @@
 
     .grid-2 {
       display: grid;
-      grid-template-columns: 1.42fr 1fr;
+      grid-template-columns: 1.48fr 1fr;
       gap: 20px;
       align-items: stretch;
     }
@@ -163,6 +163,30 @@
     .tarjeta-guia h4 { font-size: 14px; color: #ffffff; margin-bottom: 3px; }
     .tarjeta-guia p { font-size: 12.5px; color: #cbd5e1; line-height: 1.4; }
 
+    /* Barra de estado paso a paso (1.1) */
+    .barra-paso {
+      background: #0b1222;
+      border: 1px solid #29385c;
+      border-left: 4px solid #2dd4bf;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #e2e8f0;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge-paso {
+      background: #0f766e;
+      color: #ccfbf1;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
     /* Línea del tiempo 1.2 */
     .barra-tiempo {
       display: grid;
@@ -192,7 +216,7 @@
 
     .linea-animada {
       stroke-dasharray: 6 4;
-      animation: flujoLinea 1s linear infinite;
+      animation: flujoLinea 1.2s linear infinite;
     }
     @keyframes flujoLinea {
       to { stroke-dashoffset: -20; }
@@ -203,7 +227,6 @@
       50% { opacity: 0.45; }
     }
 
-    /* Botones de módulos 1.4 en SVG */
     .modulo-svg { cursor: pointer; transition: opacity 0.2s; }
     .modulo-svg:hover { opacity: 0.88; }
 
@@ -251,46 +274,69 @@
 
       <div class="grid-2">
         <div class="panel">
-          <h3>¿Cómo actúa el Sistema Operativo?</h3>
+          <h3>¿Cómo coordina el Sistema Operativo todo el Hardware?</h3>
           <div class="fila-botones">
-            <button class="btn-accion btn-verde" onclick="simularPeticionSO('guardar')">▶ Simular: Guardar Archivo</button>
-            <button class="btn-accion btn-ambar" onclick="simularPeticionSO('imprimir')">▶ Simular: Usar CPU / RAM</button>
+            <button class="btn-accion btn-verde" onclick="iniciarSimulacionSO('guardar')">▶ Simular: Guardar Archivo</button>
+            <button class="btn-accion btn-ambar" onclick="iniciarSimulacionSO('navegar')">▶ Simular: Abrir App y Navegar</button>
+            <button class="btn-accion" onclick="reiniciarSimulacionSO()">↺ Reiniciar</button>
           </div>
 
-          <svg viewBox="0 0 640 315" style="width:100%; background:#0b1222; border-radius:10px; border:1px solid #1e293b;">
+          <div class="barra-paso">
+            <span class="badge-paso" id="badge-paso-so">LISTO</span>
+            <span id="texto-paso-so">Presiona un botón para ver paso a paso cómo el SO coordina CPU, RAM, Disco y Red.</span>
+          </div>
+
+          <svg viewBox="0 0 660 355" style="width:100%; background:#0b1222; border-radius:10px; border:1px solid #1e293b;">
+            <defs>
+              <filter id="glow-so" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="3.5" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+            </defs>
+
             <!-- Capa 1: Usuario -->
-            <rect x="190" y="16" width="260" height="48" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
-            <text x="320" y="45" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="700">👤 Usuario (Órdenes y Clics)</text>
+            <rect id="caja-usuario" x="190" y="14" width="280" height="48" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+            <text x="330" y="36" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="700">👤 Usuario (Órdenes y Clics)</text>
+            <text id="st-usuario" x="330" y="53" text-anchor="middle" fill="#94a3b8" font-size="10.5">En espera de acción</text>
 
             <!-- Capa 2: Aplicaciones -->
-            <rect x="115" y="92" width="410" height="48" rx="10" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2" />
-            <text x="320" y="121" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">📱 Aplicaciones (Navegador · Word · Juegos · Compilador)</text>
+            <rect id="caja-app" x="115" y="90" width="430" height="50" rx="10" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2" />
+            <text x="330" y="112" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">📱 Aplicaciones (Word · Navegador · Juegos)</text>
+            <text id="st-app" x="330" y="130" text-anchor="middle" fill="#bae6fd" font-size="10.5">Solicitan recursos al SO</text>
 
             <!-- Capa 3: Sistema Operativo -->
-            <rect id="caja-so-central" x="75" y="168" width="490" height="58" rx="12" fill="#0f766e" stroke="#2dd4bf" stroke-width="2.8" />
-            <text x="320" y="193" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">⚙️ SISTEMA OPERATIVO (El Puente)</text>
-            <text id="sub-so-accion" x="320" y="213" text-anchor="middle" fill="#ccfbf1" font-size="11.5">Traduce peticiones y reparte recursos de forma segura</text>
+            <rect id="caja-so-central" x="45" y="170" width="570" height="62" rx="12" fill="#0f766e" stroke="#2dd4bf" stroke-width="2.8" />
+            <text x="330" y="196" text-anchor="middle" fill="#ffffff" font-size="14.5" font-weight="800">⚙️ SISTEMA OPERATIVO (El Intermediario)</text>
+            <text id="sub-so-accion" x="330" y="218" text-anchor="middle" fill="#ccfbf1" font-size="11.5">Traduce peticiones y coordina CPU, RAM, Disco y Red de forma segura</text>
 
-            <!-- Capa 4: Hardware -->
-            <rect x="75" y="254" width="110" height="46" rx="8" fill="#16213b" stroke="#fbbf24" stroke-width="2" />
-            <text x="130" y="282" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">CPU</text>
+            <!-- Líneas de conexión -->
+            <path id="lin-u-app" d="M 330 62 L 330 90" stroke="#38bdf8" stroke-width="2.5" />
+            <path id="lin-app-so" d="M 330 140 L 330 170" stroke="#60a5fa" stroke-width="2.5" />
+            <path id="lin-so-cpu" d="M 110 232 L 110 272" stroke="#475569" stroke-width="2.5" />
+            <path id="lin-so-ram" d="M 257 232 L 257 272" stroke="#475569" stroke-width="2.5" />
+            <path id="lin-so-disco" d="M 403 232 L 403 272" stroke="#475569" stroke-width="2.5" />
+            <path id="lin-so-red" d="M 550 232 L 550 272" stroke="#475569" stroke-width="2.5" />
 
-            <rect x="202" y="254" width="110" height="46" rx="8" fill="#16213b" stroke="#fbbf24" stroke-width="2" />
-            <text x="257" y="282" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">Memoria RAM</text>
+            <!-- Capa 4: Hardware (4 componentes detallados) -->
+            <rect id="hw-cpu" x="45" y="272" width="130" height="66" rx="10" fill="#16213b" stroke="#64748b" stroke-width="2" />
+            <text x="110" y="297" text-anchor="middle" fill="#fde68a" font-size="12.5" font-weight="700">🧠 CPU</text>
+            <text id="st-cpu" x="110" y="320" text-anchor="middle" fill="#94a3b8" font-size="10.5">Inactivo</text>
 
-            <rect x="328" y="254" width="110" height="46" rx="8" fill="#16213b" stroke="#fbbf24" stroke-width="2" />
-            <text x="383" y="282" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">Disco / SSD</text>
+            <rect id="hw-ram" x="192" y="272" width="130" height="66" rx="10" fill="#16213b" stroke="#64748b" stroke-width="2" />
+            <text x="257" y="297" text-anchor="middle" fill="#fde68a" font-size="12.5" font-weight="700">⚡ Memoria RAM</text>
+            <text id="st-ram" x="257" y="320" text-anchor="middle" fill="#94a3b8" font-size="10.5">Disponible</text>
 
-            <rect x="455" y="254" width="110" height="46" rx="8" fill="#16213b" stroke="#fbbf24" stroke-width="2" />
-            <text x="510" y="282" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">Red y E/S</text>
+            <rect id="hw-disco" x="338" y="272" width="130" height="66" rx="10" fill="#16213b" stroke="#64748b" stroke-width="2" />
+            <text x="403" y="297" text-anchor="middle" fill="#fde68a" font-size="12.5" font-weight="700">💾 Disco / SSD</text>
+            <text id="st-disco" x="403" y="320" text-anchor="middle" fill="#94a3b8" font-size="10.5">En reposo</text>
 
-            <!-- Flechas verticales -->
-            <path d="M 320 64 L 320 92" stroke="#38bdf8" stroke-width="2.5" class="linea-animada" />
-            <path d="M 320 140 L 320 168" stroke="#60a5fa" stroke-width="2.5" class="linea-animada" />
-            <path d="M 130 226 L 130 254 M 257 226 L 257 254 M 383 226 L 383 254 M 510 226 L 510 254" stroke="#fbbf24" stroke-width="2" />
+            <rect id="hw-red" x="485" y="272" width="130" height="66" rx="10" fill="#16213b" stroke="#64748b" stroke-width="2" />
+            <text x="550" y="297" text-anchor="middle" fill="#fde68a" font-size="12.5" font-weight="700">🌐 Red y E/S</text>
+            <text id="st-red" x="550" y="320" text-anchor="middle" fill="#94a3b8" font-size="10.5">En espera</text>
 
-            <!-- Partícula animada por JS -->
-            <circle id="pulso-so" r="6.5" fill="#4ade80" style="display:none;" />
+            <!-- Partículas lentas y luminosas -->
+            <circle id="pulso-so-1" r="7" fill="#4ade80" filter="url(#glow-so)" style="display:none;" />
+            <circle id="pulso-so-2" r="7" fill="#fbbf24" filter="url(#glow-so)" style="display:none;" />
           </svg>
         </div>
 
@@ -352,11 +398,10 @@
         <div class="panel">
           <h3 id="titulo-vector-gen">Ilustración Vectorial · 1ª Generación (1945–1955)</h3>
           <svg id="svg-historia" viewBox="0 0 600 265" style="width:100%; background:#0b1222; border-radius:10px; border:1px solid #1e293b;">
-            <!-- Gen 1: Tubos de vacío -->
+            <!-- Gen 1 -->
             <g id="vec-gen-0">
               <rect x="130" y="38" width="340" height="190" rx="14" fill="#16213b" stroke="#fbbf24" stroke-width="2" />
               <text x="300" y="65" text-anchor="middle" fill="#fde68a" font-size="13" font-weight="700">ENIAC · Tablero de Cables y Tubos de Vacío</text>
-              <!-- 3 bulbos vectoriales -->
               <rect x="180" y="90" width="52" height="82" rx="24" fill="#1e293b" stroke="#fbbf24" stroke-width="2" />
               <circle cx="206" cy="128" r="10" fill="#f59e0b" class="pulso-suave" />
               <rect x="274" y="90" width="52" height="82" rx="24" fill="#1e293b" stroke="#fbbf24" stroke-width="2" />
@@ -366,7 +411,7 @@
               <text x="300" y="205" text-anchor="middle" fill="#94a3b8" font-size="12">Sin Sistema Operativo · Programación manual en lenguaje máquina</text>
             </g>
 
-            <!-- Gen 2: Tarjetas perforadas / Lotes -->
+            <!-- Gen 2 -->
             <g id="vec-gen-1" style="display:none;">
               <rect x="115" y="45" width="370" height="175" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2.2" />
               <text x="300" y="75" text-anchor="middle" fill="#7dd3fc" font-size="13" font-weight="700">Tarjeta Perforada · Procesamiento por Lotes (Batch)</text>
@@ -384,7 +429,7 @@
               <text x="300" y="195" text-anchor="middle" fill="#cbd5e1" font-size="12">Transistores · Cintas magnéticas · Primeros monitores residentes</text>
             </g>
 
-            <!-- Gen 3: Circuitos integrados / Multiprogramación / UNIX -->
+            <!-- Gen 3 -->
             <g id="vec-gen-2" style="display:none;">
               <rect x="215" y="38" width="170" height="90" rx="10" fill="#134e4a" stroke="#2dd4bf" stroke-width="2.5" />
               <text x="300" y="78" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">MAINFRAME</text>
@@ -398,11 +443,10 @@
               <text x="465" y="210" text-anchor="middle" fill="#e2e8f0" font-size="11.5">Terminal 3</text>
             </g>
 
-            <!-- Gen 4: PC e Interfaz Gráfica -->
+            <!-- Gen 4 -->
             <g id="vec-gen-3" style="display:none;">
               <rect x="175" y="32" width="250" height="162" rx="12" fill="#1e293b" stroke="#60a5fa" stroke-width="2.5" />
               <rect x="192" y="48" width="216" height="118" rx="6" fill="#0f2547" stroke="#38bdf8" />
-              <!-- Ventanas GUI -->
               <rect x="208" y="64" width="90" height="58" rx="4" fill="#1d4ed8" stroke="#93c5fd" />
               <rect x="285" y="88" width="108" height="62" rx="4" fill="#0f766e" stroke="#5eead4" />
               <text x="339" y="123" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">Ventanas GUI</text>
@@ -411,7 +455,7 @@
               <text x="300" y="246" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="700">MS-DOS · Windows · Mac OS · Linux (1991)</text>
             </g>
 
-            <!-- Gen 5: Móviles, Nube y Sistemas Distribuidos -->
+            <!-- Gen 5 -->
             <g id="vec-gen-4" style="display:none;">
               <ellipse cx="300" cy="82" rx="125" ry="44" fill="#1e3a8a" stroke="#38bdf8" stroke-width="2.5" />
               <text x="300" y="79" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="800">☁️ NUBE Y CLÚSTERES</text>
@@ -454,7 +498,7 @@
 
       <div class="grid-2">
         <div class="panel">
-          <h3>Explora cada Arquitectura</h3>
+          <h3>Explora cada Arquitectura (El fallo funciona en las 4)</h3>
           <div class="fila-botones">
             <button class="btn-accion seleccionado" onclick="cambiarArquitectura('mono', this)">Monolítico</button>
             <button class="btn-accion" onclick="cambiarArquitectura('capas', this)">Por Capas</button>
@@ -482,14 +526,14 @@
 
             <!-- 2. Por Capas -->
             <g id="arq-capas" style="display:none;">
-              <rect x="85" y="22" width="450" height="44" rx="8" fill="#1e3a8a" stroke="#60a5fa" />
-              <text x="310" y="49" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700">Capa 4 · Interfaz de Usuario</text>
-              <rect x="110" y="76" width="400" height="44" rx="8" fill="#1d4ed8" stroke="#93c5fd" />
-              <text x="310" y="103" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700">Capa 3 · Entrada / Salida (E/S)</text>
+              <rect id="capa-usr" x="85" y="22" width="450" height="44" rx="8" fill="#1e3a8a" stroke="#60a5fa" />
+              <text id="txt-capa-usr" x="310" y="49" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700">Capa 4 · Interfaz de Usuario</text>
+              <rect id="capa-es" x="110" y="76" width="400" height="44" rx="8" fill="#1d4ed8" stroke="#93c5fd" />
+              <text id="txt-capa-es" x="310" y="103" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700">Capa 3 · Entrada / Salida (Drivers E/S)</text>
               <rect x="135" y="130" width="350" height="44" rx="8" fill="#0f766e" stroke="#2dd4bf" />
-              <text x="310" y="157" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700">Capa 2 · Gestión de Memoria</text>
+              <text x="310" y="157" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700">Capa 2 · Gestión de Memoria (Intacta)</text>
               <rect x="160" y="184" width="300" height="44" rx="8" fill="#78350f" stroke="#fbbf24" />
-              <text x="310" y="211" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700">Capa 1 · Planificación de CPU</text>
+              <text x="310" y="211" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700">Capa 1 · Planificación de CPU (Intacta)</text>
               <rect x="185" y="238" width="250" height="40" rx="8" fill="#1e293b" stroke="#94a3b8" />
               <text x="310" y="263" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">Capa 0 · Hardware</text>
             </g>
@@ -520,17 +564,17 @@
               <rect x="55" y="34" width="160" height="115" rx="10" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2" />
               <text x="135" y="65" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700">VM 1 · Linux</text>
               <text x="135" y="92" text-anchor="middle" fill="#bae6fd" font-size="11">Apps + SO Invitado</text>
-              <text x="135" y="122" text-anchor="middle" fill="#86efac" font-size="10.5">● Aislada</text>
+              <text x="135" y="122" text-anchor="middle" fill="#86efac" font-size="10.5">● Operando normal</text>
 
-              <rect x="230" y="34" width="160" height="115" rx="10" fill="#0f766e" stroke="#2dd4bf" stroke-width="2" />
+              <rect id="vm-2-box" x="230" y="34" width="160" height="115" rx="10" fill="#0f766e" stroke="#2dd4bf" stroke-width="2" />
               <text x="310" y="65" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700">VM 2 · Windows</text>
               <text x="310" y="92" text-anchor="middle" fill="#ccfbf1" font-size="11">Apps + SO Invitado</text>
-              <text x="310" y="122" text-anchor="middle" fill="#86efac" font-size="10.5">● Aislada</text>
+              <text id="txt-vm-2-est" x="310" y="122" text-anchor="middle" fill="#86efac" font-size="10.5">● Operando normal</text>
 
               <rect x="405" y="34" width="160" height="115" rx="10" fill="#3b0764" stroke="#c084fc" stroke-width="2" />
               <text x="485" y="65" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700">VM 3 · Pruebas</text>
               <text x="485" y="92" text-anchor="middle" fill="#e9d5ff" font-size="11">Apps + SO Invitado</text>
-              <text x="485" y="122" text-anchor="middle" fill="#86efac" font-size="10.5">● Aislada</text>
+              <text x="485" y="122" text-anchor="middle" fill="#86efac" font-size="10.5">● Operando normal</text>
 
               <rect x="55" y="168" width="510" height="52" rx="10" fill="#78350f" stroke="#fbbf24" stroke-width="2.5" />
               <text x="310" y="199" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="800">HIPERVISOR (VirtualBox · VMware · KVM)</text>
@@ -570,7 +614,6 @@
         <div class="panel">
           <h3>Arquitectura Modular (Windows 11 / Linux / macOS)</h3>
           <svg viewBox="0 0 640 320" style="width:100%; background:#0b1222; border-radius:10px; border:1px solid #1e293b;">
-            <!-- Líneas hacia el Kernel -->
             <path d="M 320 160 L 125 65" stroke="#334155" stroke-width="2.2" id="lin-c-0" />
             <path d="M 320 160 L 320 48" stroke="#334155" stroke-width="2.2" id="lin-c-1" />
             <path d="M 320 160 L 515 65" stroke="#334155" stroke-width="2.2" id="lin-c-2" />
@@ -578,12 +621,10 @@
             <path d="M 320 160 L 320 272" stroke="#334155" stroke-width="2.2" id="lin-c-4" />
             <path d="M 320 160 L 525 255" stroke="#334155" stroke-width="2.2" id="lin-c-5" />
 
-            <!-- Kernel Central -->
             <circle cx="320" cy="160" r="56" fill="#0f766e" stroke="#2dd4bf" stroke-width="3" />
             <text x="320" y="155" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">NÚCLEO</text>
             <text x="320" y="174" text-anchor="middle" fill="#ccfbf1" font-size="11">(Kernel)</text>
 
-            <!-- Módulos clickeables -->
             <g class="modulo-svg" onclick="seleccionarComponente(0)">
               <rect id="mod-0" x="40" y="34" width="165" height="52" rx="10" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2.5" />
               <text x="122" y="65" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">1. Procesos (CPU)</text>
@@ -657,36 +698,173 @@
       el.classList.add('resaltada');
     }
 
-    /* 1.1 Simulación de petición al SO */
-    function simularPeticionSO(tipo) {
-      const pulso = document.getElementById('pulso-so');
-      const sub = document.getElementById('sub-so-accion');
-      pulso.style.display = 'block';
-      pulso.setAttribute('fill', tipo === 'guardar' ? '#4ade80' : '#fbbf24');
-      sub.textContent = tipo === 'guardar'
-        ? 'Traduciendo "Guardar" → permisos → escritura segura en Disco / SSD'
-        : 'Asignando turnos de CPU y bloques libres en Memoria RAM';
+    /* ==================== 1.1 SIMULACIÓN LENTA Y COMPLETA ==================== */
+    let temporizadoresSO = [];
+    let intervalosSO = [];
 
-      const xFin = tipo === 'guardar' ? 383 : 130;
-      let paso = 0;
-      const timer = setInterval(() => {
-        paso += 0.05;
-        if (paso <= 0.5) {
-          const p = paso * 2;
-          pulso.setAttribute('cx', 320);
-          pulso.setAttribute('cy', 40 + (195 - 40) * p);
-        } else if (paso <= 1) {
-          const p = (paso - 0.5) * 2;
-          pulso.setAttribute('cx', 320 + (xFin - 320) * p);
-          pulso.setAttribute('cy', 195 + (270 - 195) * p);
-        } else {
-          clearInterval(timer);
-          pulso.style.display = 'none';
-        }
-      }, 28);
+    function limpiarTemporizadoresSO() {
+      temporizadoresSO.forEach(t => clearTimeout(t));
+      intervalosSO.forEach(iv => clearInterval(iv));
+      temporizadoresSO = [];
+      intervalosSO = [];
     }
 
-    /* 1.2 Línea del tiempo */
+    function marcarHardware(idCaja, idLinea, idTexto, estadoTxt, activo, color = '#4ade80') {
+      const caja = document.getElementById(idCaja);
+      const linea = document.getElementById(idLinea);
+      const txt = document.getElementById(idTexto);
+      if (caja) {
+        caja.setAttribute('stroke', activo ? color : '#64748b');
+        caja.setAttribute('fill', activo ? '#132a3e' : '#16213b');
+        caja.setAttribute('stroke-width', activo ? '3' : '2');
+      }
+      if (linea) {
+        linea.setAttribute('stroke', activo ? color : '#475569');
+        linea.setAttribute('stroke-width', activo ? '3.5' : '2.5');
+        if (activo) linea.classList.add('linea-animada');
+        else linea.classList.remove('linea-animada');
+      }
+      if (txt) {
+        txt.textContent = estadoTxt;
+        txt.setAttribute('fill', activo ? color : '#94a3b8');
+      }
+    }
+
+    function moverPulsoLento(idCirculo, x1, y1, x2, y2, color, duracionMs) {
+      const c = document.getElementById(idCirculo);
+      c.setAttribute('fill', color);
+      c.style.display = 'block';
+      const pasos = 45;
+      const intervaloMs = duracionMs / pasos;
+      let i = 0;
+      const iv = setInterval(() => {
+        i++;
+        const t = i / pasos;
+        c.setAttribute('cx', x1 + (x2 - x1) * t);
+        c.setAttribute('cy', y1 + (y2 - y1) * t);
+        if (i >= pasos) {
+          clearInterval(iv);
+          c.style.display = 'none';
+        }
+      }, intervaloMs);
+      intervalosSO.push(iv);
+    }
+
+    function reiniciarSimulacionSO() {
+      limpiarTemporizadoresSO();
+      document.getElementById('pulso-so-1').style.display = 'none';
+      document.getElementById('pulso-so-2').style.display = 'none';
+      document.getElementById('badge-paso-so').textContent = 'LISTO';
+      document.getElementById('texto-paso-so').textContent = 'Presiona un botón para ver paso a paso cómo el SO coordina CPU, RAM, Disco y Red.';
+      document.getElementById('st-usuario').textContent = 'En espera de acción';
+      document.getElementById('st-app').textContent = 'Solicitan recursos al SO';
+      document.getElementById('sub-so-accion').textContent = 'Traduce peticiones y coordina CPU, RAM, Disco y Red de forma segura';
+      marcarHardware('hw-cpu', 'lin-so-cpu', 'st-cpu', 'Inactivo', false);
+      marcarHardware('hw-ram', 'lin-so-ram', 'st-ram', 'Disponible', false);
+      marcarHardware('hw-disco', 'lin-so-disco', 'st-disco', 'En reposo', false);
+      marcarHardware('hw-red', 'lin-so-red', 'st-red', 'En espera', false);
+    }
+
+    function iniciarSimulacionSO(modo) {
+      reiniciarSimulacionSO();
+
+      if (modo === 'guardar') {
+        // Paso 1: Usuario -> App
+        document.getElementById('badge-paso-so').textContent = 'PASO 1 / 5';
+        document.getElementById('texto-paso-so').textContent = 'El usuario presiona "Guardar" en Word y la aplicación envía la petición al Sistema Operativo.';
+        document.getElementById('st-usuario').textContent = 'Clic en Guardar (Ctrl+G)';
+        document.getElementById('st-app').textContent = 'Enviando orden al SO...';
+        moverPulsoLento('pulso-so-1', 330, 50, 330, 175, '#38bdf8', 1500);
+
+        // Paso 2: SO -> RAM y CPU
+        temporizadoresSO.push(setTimeout(() => {
+          document.getElementById('badge-paso-so').textContent = 'PASO 2 / 5';
+          document.getElementById('texto-paso-so').textContent = 'El SO lee los datos temporales en la Memoria RAM y usa el CPU para validar permisos.';
+          document.getElementById('sub-so-accion').textContent = 'Verificando permisos (CPU) y leyendo el documento en RAM...';
+          marcarHardware('hw-ram', 'lin-so-ram', 'st-ram', 'Leyendo datos...', true, '#38bdf8');
+          marcarHardware('hw-cpu', 'lin-so-cpu', 'st-cpu', 'Validando permisos', true, '#fbbf24');
+          moverPulsoLento('pulso-so-1', 257, 232, 257, 272, '#38bdf8', 1400);
+          moverPulsoLento('pulso-so-2', 110, 232, 110, 272, '#fbbf24', 1400);
+        }, 1700));
+
+        // Paso 3: SO -> Disco / SSD
+        temporizadoresSO.push(setTimeout(() => {
+          document.getElementById('badge-paso-so').textContent = 'PASO 3 / 5';
+          document.getElementById('texto-paso-so').textContent = 'El SO traduce el archivo a bloques físicos y los escribe de forma segura en el Disco / SSD.';
+          document.getElementById('sub-so-accion').textContent = 'Asignando sectores libres y escribiendo en Disco / SSD...';
+          marcarHardware('hw-cpu', 'lin-so-cpu', 'st-cpu', 'Permisos OK', false);
+          marcarHardware('hw-ram', 'lin-so-ram', 'st-ram', 'Buffer listo', false);
+          marcarHardware('hw-disco', 'lin-so-disco', 'st-disco', 'Escribiendo bloques', true, '#4ade80');
+          moverPulsoLento('pulso-so-1', 403, 232, 403, 272, '#4ade80', 1600);
+        }, 3600));
+
+        // Paso 4: SO -> Red y E/S (pantalla / nube)
+        temporizadoresSO.push(setTimeout(() => {
+          document.getElementById('badge-paso-so').textContent = 'PASO 4 / 5';
+          document.getElementById('texto-paso-so').textContent = 'El SO sincroniza una copia en Red / E/S y actualiza la pantalla para avisar al usuario.';
+          document.getElementById('sub-so-accion').textContent = 'Actualizando pantalla y respaldo en Red / E/S...';
+          marcarHardware('hw-disco', 'lin-so-disco', 'st-disco', 'Guardado OK', true, '#4ade80');
+          marcarHardware('hw-red', 'lin-so-red', 'st-red', 'Sincronizando E/S', true, '#c084fc');
+          moverPulsoLento('pulso-so-1', 550, 232, 550, 272, '#c084fc', 1500);
+        }, 5500));
+
+        // Paso 5: Confirmación de regreso al Usuario
+        temporizadoresSO.push(setTimeout(() => {
+          document.getElementById('badge-paso-so').textContent = 'PASO 5 / 5';
+          document.getElementById('texto-paso-so').textContent = '¡Listo! El SO devuelve la confirmación a Word y el usuario ve su archivo guardado sin lidiar con el hardware.';
+          document.getElementById('sub-so-accion').textContent = 'Operación completada · Hardware coordinado con éxito';
+          document.getElementById('st-app').textContent = 'Confirmación recibida';
+          document.getElementById('st-usuario').textContent = '✅ Archivo guardado';
+          moverPulsoLento('pulso-so-1', 330, 175, 330, 50, '#4ade80', 1500);
+        }, 7300));
+
+      } else {
+        // Simulación 2: Abrir App y Navegar (Disco -> RAM -> CPU -> Red -> Usuario)
+        document.getElementById('badge-paso-so').textContent = 'PASO 1 / 5';
+        document.getElementById('texto-paso-so').textContent = 'El usuario abre el Navegador. El SO primero busca el programa almacenado en el Disco / SSD.';
+        document.getElementById('st-usuario').textContent = 'Abre Navegador Web';
+        document.getElementById('st-app').textContent = 'Iniciando proceso...';
+        document.getElementById('sub-so-accion').textContent = 'Buscando ejecutable del navegador en Disco / SSD...';
+        marcarHardware('hw-disco', 'lin-so-disco', 'st-disco', 'Leyendo programa...', true, '#4ade80');
+        moverPulsoLento('pulso-so-1', 403, 272, 403, 232, '#4ade80', 1500);
+
+        temporizadoresSO.push(setTimeout(() => {
+          document.getElementById('badge-paso-so').textContent = 'PASO 2 / 5';
+          document.getElementById('texto-paso-so').textContent = 'El SO reserva espacio libre en la Memoria RAM y carga el navegador para que corra rápido.';
+          document.getElementById('sub-so-accion').textContent = 'Cargando código y pestañas en Memoria RAM...';
+          marcarHardware('hw-disco', 'lin-so-disco', 'st-disco', 'Lectura lista', false);
+          marcarHardware('hw-ram', 'lin-so-ram', 'st-ram', 'Cargando en RAM...', true, '#38bdf8');
+          moverPulsoLento('pulso-so-1', 257, 232, 257, 272, '#38bdf8', 1500);
+        }, 1800));
+
+        temporizadoresSO.push(setTimeout(() => {
+          document.getElementById('badge-paso-so').textContent = 'PASO 3 / 5';
+          document.getElementById('texto-paso-so').textContent = 'El planificador del SO asigna turnos del procesador (CPU) para dibujar la ventana y ejecutar scripts.';
+          document.getElementById('sub-so-accion').textContent = 'Asignando turnos de ejecución en el CPU...';
+          marcarHardware('hw-cpu', 'lin-so-cpu', 'st-cpu', 'Ejecutando proceso', true, '#fbbf24');
+          moverPulsoLento('pulso-so-1', 110, 232, 110, 272, '#fbbf24', 1500);
+        }, 3600));
+
+        temporizadoresSO.push(setTimeout(() => {
+          document.getElementById('badge-paso-so').textContent = 'PASO 4 / 5';
+          document.getElementById('texto-paso-so').textContent = 'El SO gestiona la tarjeta de Red y E/S (Wi-Fi) para descargar la página web solicitada.';
+          document.getElementById('sub-so-accion').textContent = 'Conectando por Wi-Fi / Red y recibiendo datos...';
+          marcarHardware('hw-red', 'lin-so-red', 'st-red', 'Descargando web...', true, '#c084fc');
+          moverPulsoLento('pulso-so-1', 550, 272, 550, 232, '#c084fc', 1500);
+        }, 5400));
+
+        temporizadoresSO.push(setTimeout(() => {
+          document.getElementById('badge-paso-so').textContent = 'PASO 5 / 5';
+          document.getElementById('texto-paso-so').textContent = 'Todo el hardware trabajó coordinado por el SO y el usuario ya ve la página cargada en pantalla.';
+          document.getElementById('sub-so-accion').textContent = 'Recursos repartidos eficientemente (CPU + RAM + Disco + Red)';
+          document.getElementById('st-app').textContent = 'Página web lista';
+          document.getElementById('st-usuario').textContent = '✅ Navegando en línea';
+          moverPulsoLento('pulso-so-1', 330, 175, 330, 50, '#4ade80', 1500);
+        }, 7200));
+      }
+    }
+
+    /* ==================== 1.2 LÍNEA DEL TIEMPO ==================== */
     const datosGeneraciones = [
       {
         titulo: 'Ilustración Vectorial · 1ª Generación (1945–1955)',
@@ -743,7 +921,7 @@
         </div>`).join('');
     }
 
-    /* 1.3 Clasificación */
+    /* ==================== 1.3 CLASIFICACIÓN (FALLO EN LAS 4) ==================== */
     let arqActual = 'mono';
     let falloArq = false;
     const infoArq = {
@@ -754,7 +932,7 @@
       ],
       capas: [
         ['Sistema por Capas', 'Organiza el SO en niveles ordenados: cada capa solo habla con la inferior.'],
-        ['Ventaja', 'Fácil de diseñar, depurar y mantener por módulos separados.'],
+        ['Ventaja', 'Fácil de diseñar y depurar; un fallo en una capa no daña las capas inferiores.'],
         ['Ejemplo Clásico', 'Sistema THE de Dijkstra y MULTICS.']
       ],
       cs: [
@@ -764,7 +942,7 @@
       ],
       vm: [
         ['Máquina Virtual', 'Un hipervisor crea copias virtuales del hardware para correr varios SO a la vez.'],
-        ['Aislamiento Total', 'Ideal para servidores en la nube, pruebas y ciberseguridad.'],
+        ['Aislamiento Total', 'Si una máquina virtual se bloquea o falla un driver, las demás ni lo notan.'],
         ['Ejemplos Reales', 'VMware, VirtualBox, Hyper-V y KVM.']
       ]
     };
@@ -786,32 +964,54 @@
     }
 
     function restaurarColoresFallo() {
+      // Monolítico
       document.getElementById('bloque-mono').setAttribute('fill', '#134e4a');
       document.getElementById('bloque-mono').setAttribute('stroke', '#2dd4bf');
       document.getElementById('txt-mono-estado').textContent = 'MODO NÚCLEO (TODO EN UN SOLO BLOQUE)';
+      // Capas
+      document.getElementById('capa-es').setAttribute('fill', '#1d4ed8');
+      document.getElementById('capa-es').setAttribute('stroke', '#93c5fd');
+      document.getElementById('txt-capa-es').textContent = 'Capa 3 · Entrada / Salida (Drivers E/S)';
+      document.getElementById('capa-usr').setAttribute('fill', '#1e3a8a');
+      document.getElementById('txt-capa-usr').textContent = 'Capa 4 · Interfaz de Usuario';
+      // Cliente-Servidor
       document.getElementById('driver-cs').setAttribute('fill', '#14532d');
       document.getElementById('driver-cs').setAttribute('stroke', '#4ade80');
       document.getElementById('txt-driver-cs').textContent = 'Serv. Drivers';
+      // Máquina Virtual
+      document.getElementById('vm-2-box').setAttribute('fill', '#0f766e');
+      document.getElementById('vm-2-box').setAttribute('stroke', '#2dd4bf');
+      document.getElementById('txt-vm-2-est').textContent = '● Operando normal';
+      document.getElementById('txt-vm-2-est').setAttribute('fill', '#86efac');
     }
 
     function probarFalloArq() {
       falloArq = !falloArq;
       if (!falloArq) { restaurarColoresFallo(); return; }
+
       if (arqActual === 'mono') {
         document.getElementById('bloque-mono').setAttribute('fill', '#7f1d1d');
         document.getElementById('bloque-mono').setAttribute('stroke', '#f87171');
         document.getElementById('txt-mono-estado').textContent = '✖ FALLO DE DRIVER → PANTALLA AZUL / KERNEL PANIC';
+      } else if (arqActual === 'capas') {
+        document.getElementById('capa-es').setAttribute('fill', '#7f1d1d');
+        document.getElementById('capa-es').setAttribute('stroke', '#f87171');
+        document.getElementById('txt-capa-es').textContent = '✖ FALLO EN CAPA 3 (E/S DETENIDA)';
+        document.getElementById('capa-usr').setAttribute('fill', '#78350f');
+        document.getElementById('txt-capa-usr').textContent = '⚠ Capa 4 afectada (Capas 2, 1 y 0 intactas)';
       } else if (arqActual === 'cs') {
         document.getElementById('driver-cs').setAttribute('fill', '#7f1d1d');
         document.getElementById('driver-cs').setAttribute('stroke', '#f87171');
-        document.getElementById('txt-driver-cs').textContent = 'Reiniciando...';
-      } else {
-        alert('Esta prueba de fallo de driver compara visualmente Monolítico vs. Cliente-Servidor.');
-        falloArq = false;
+        document.getElementById('txt-driver-cs').textContent = '🔄 Reiniciando...';
+      } else if (arqActual === 'vm') {
+        document.getElementById('vm-2-box').setAttribute('fill', '#7f1d1d');
+        document.getElementById('vm-2-box').setAttribute('stroke', '#f87171');
+        document.getElementById('txt-vm-2-est').textContent = '✖ VM 2 Caída (Aislada)';
+        document.getElementById('txt-vm-2-est').setAttribute('fill', '#fca5a5');
       }
     }
 
-    /* 1.4 Componentes Actuales */
+    /* ==================== 1.4 COMPONENTES ACTUALES ==================== */
     const infoComp = [
       ['1. Gestor de Procesos (CPU)', 'Crea, pausa y reparte turnos del procesador entre todos los programas abiertos.', 'Administrador de Tareas en Windows o comando htop en Linux.'],
       ['2. Gestor de Memoria (RAM)', 'Asigna espacio en RAM a cada app y usa memoria virtual cuando se llena.', 'Evita que un programa sobrescriba los datos de otro.'],
