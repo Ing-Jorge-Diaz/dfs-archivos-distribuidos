@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unidad 2 · Administración de Procesos y de Memoria</title>
+  <link rel="stylesheet" href="unidad2_estilos.css" />
+</head>
+<body>
+
+  <header>
+    <div class="marca">
+      <h1>BLOQUE 2 · ADMINISTRACIÓN DE PROCESOS Y DE MEMORIA</h1>
+      <p>Facultad de Ingeniería · Jorge Díaz · Presentación Interactiva</p>
+    </div>
+    <nav class="nav-escenas">
+      <button class="btn-nav activo" onclick="cambiarPestana(0)">1. Procesos e Hilos (2.1–2.2)</button>
+      <button class="btn-nav" onclick="cambiarPestana(1)">2. Estados y Concurrencia (2.3–2.5)</button>
+      <button class="btn-nav" onclick="cambiarPestana(2)">3. Memoria y Virtual (2.6–2.7)</button>
+      <button class="btn-nav" onclick="cambiarPestana(3)">4. Paginación y Segmentación (2.8)</button>
+      <a href="index.html" class="btn-nav" style="text-decoration:none; background:#801828; border-color:#fda4af; color:#ffffff;">← Volver a DFS</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ==================== PESTAÑA 1: 2.1 Y 2.2 ==================== -->
+    <section class="escena activa" id="escena-0">
+      <div class="encabezado-escena">
+        <h2>2.1 Estructura de Procesos y 2.2 Hilos (Threads)</h2>
+        <span class="etiqueta-bloque">GESTIÓN DE PROCESOS · BASE</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3>¿Cómo se organiza un Proceso por dentro?</h3>
+          <div class="fila-botones">
+            <button class="btn-accion seleccionado" onclick="cambiarVistaP1('pcb', this)">2.1 Estructura y PCB</button>
+            <button class="btn-accion" onclick="cambiarVistaP1('hilos', this)">2.2 Hilos dentro del Proceso</button>
+          </div>
+
+          <div class="barra-paso">
+            <span class="badge-paso" id="badge-p1">2.1 ESTRUCTURA</span>
+            <span id="texto-p1">Un proceso tiene su propio espacio en memoria y su ficha de control (PCB) con su estado y turno.</span>
+          </div>
+
+          <svg viewBox="0 0 640 295" style="width:100%; background:#0b1222; border-radius:10px; border:1px solid #1e293b;">
+            <!-- 2.1 PCB -->
+            <g id="svg-vista-pcb">
+              <rect x="40" y="25" width="235" height="245" rx="12" fill="#131e38" stroke="#38bdf8" stroke-width="2.5" />
+              <text x="157" y="52" text-anchor="middle" fill="#38bdf8" font-size="13.5" font-weight="700">Proceso en Memoria</text>
+
+              <rect x="62" y="70" width="190" height="44" rx="8" fill="#1e3a8a" stroke="#60a5fa" />
+              <text x="157" y="96" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">Código (Instrucciones)</text>
+
+              <rect x="62" y="126" width="190" height="44" rx="8" fill="#14532d" stroke="#4ade80" />
+              <text x="157" y="152" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">Datos y Heap (Variables)</text>
+
+              <rect x="62" y="182" width="190" height="44" rx="8" fill="#78350f" stroke="#fbbf24" />
+              <text x="157" y="208" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">Pila / Stack (Llamadas)</text>
+
+              <path d="M 275 148 L 350 148" stroke="#c084fc" stroke-width="2.5" class="linea-animada" />
+
+              <rect x="350" y="48" width="245" height="198" rx="12" fill="#1e1b4b" stroke="#c084fc" stroke-width="2.5" />
+              <text x="472" y="78" text-anchor="middle" fill="#e9d5ff" font-size="13.5" font-weight="700">PCB (Bloque de Control)</text>
+              <text x="372" y="110" fill="#cbd5e1" font-size="12">• <tspan font-weight="700">PID:</tspan> 1045 (Identificador)</text>
+              <text x="372" y="138" fill="#cbd5e1" font-size="12">• <tspan font-weight="700">Estado:</tspan> En Ejecución</text>
+              <text x="372" y="166" fill="#cbd5e1" font-size="12">• <tspan font-weight="700">Contador:</tspan> Siguiente línea</text>
+              <text x="372" y="194" fill="#cbd5e1" font-size="12">• <tspan font-weight="700">Prioridad:</tspan> Alta</text>
+              <text x="372" y="222" fill="#cbd5e1" font-size="12">• <tspan font-weight="700">Recursos:</tspan> RAM y Archivos</text>
+            </g>
+
+            <!-- 2.2 Hilos -->
+            <g id="svg-vista-hilos" style="display:none;">
+              <rect x="35" y="34" width="570" height="228" rx="14" fill="#131e38" stroke="#a78bfa" stroke-width="2.5" />
+              <text x="320" y="62" text-anchor="middle" fill="#e9d5ff" font-size="14" font-weight="700">Un Solo Proceso (Ej. Word o Navegador)</text>
+
+              <rect x="65" y="80" width="510" height="40" rx="8" fill="#1e3a8a" stroke="#60a5fa" />
+              <text x="320" y="105" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">Memoria Compartida: Código · Variables Globales · Archivos</text>
+
+              <rect x="65" y="142" width="150" height="96" rx="10" fill="#14532d" stroke="#4ade80" stroke-width="2" />
+              <text x="140" y="170" text-anchor="middle" fill="#4ade80" font-size="12.5" font-weight="700">Hilo 1 · Interfaz</text>
+              <text x="140" y="194" text-anchor="middle" fill="#dcfce7" font-size="11">Recibe teclas/clics</text>
+              <text x="140" y="218" text-anchor="middle" fill="#86efac" font-size="10.5">Pila propia</text>
+
+              <rect x="245" y="142" width="150" height="96" rx="10" fill="#78350f" stroke="#fbbf24" stroke-width="2" />
+              <text x="320" y="170" text-anchor="middle" fill="#fbbf24" font-size="12.5" font-weight="700">Hilo 2 · Ortografía</text>
+              <text x="320" y="194" text-anchor="middle" fill="#fef3c7" font-size="11">Revisa en segundo plano</text>
+              <text x="320" y="218" text-anchor="middle" fill="#fde68a" font-size="10.5">Pila propia</text>
+
+              <rect x="425" y="142" width="150" height="96" rx="10" fill="#0f766e" stroke="#2dd4bf" stroke-width="2" />
+              <text x="500" y="170" text-anchor="middle" fill="#5eead4" font-size="12.5" font-weight="700">Hilo 3 · Autoguardado</text>
+              <text x="500" y="194" text-anchor="middle" fill="#ccfbf1" font-size="11">Guarda cada minuto</text>
+              <text x="500" y="218" text-anchor="middle" fill="#99f6e4" font-size="10.5">Pila propia</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="panel">
+          <h3>Puntos Clave</h3>
+          <div class="tarjeta-guia resaltada" onclick="resaltarGuia(this)">
+            <h4>¿Qué es un Proceso? (2.1)</h4>
+            <p>Un programa guardado en disco es pasivo; cuando lo abres y corre en memoria se convierte en un proceso activo.</p>
+          </div>
+          <div class="tarjeta-guia" onclick="resaltarGuia(this)">
+            <h4>¿Qué es el PCB?</h4>
+            <p>Es la "credencial" del proceso donde el sistema operativo anota su número, estado y dónde se quedó.</p>
+          </div>
+          <div class="tarjeta-guia" onclick="resaltarGuia(this)">
+            <h4>¿Por qué usar Hilos? (2.2)</h4>
+            <p>Son mini-tareas dentro del mismo proceso. Consumen menos memoria y permiten que una app no se trabe al hacer varias cosas.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PESTAÑA 2: 2.3, 2.4 Y 2.5 ==================== -->
+    <section class="escena" id="escena-1">
+      <div class="encabezado-escena">
+        <h2>2.3 Estados, 2.4 Interrupciones y 2.5 Concurrencia</h2>
+        <span class="etiqueta-bloque">CICLO DE VIDA Y SINCRONIZACIÓN</span>
+      </div>
+
+      <div class="sub-tabs">
+        <button class="sub-tab activo" onclick="cambiarSubTabP2(0, this)">2.3 Estados de los Procesos</button>
+        <button class="sub-tab" onclick="cambiarSubTabP2(1, this)">2.4 Interrupciones y Suspensiones</button>
+        <button class="sub-tab" onclick="cambiarSubTabP2(2, this)">2.5 Concurrencia</button>
+      </div>
+
+      <!-- 2.3 Estados -->
+      <div class="contenido-subtab activo">
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Ciclo de Vida Interactivo (Haz clic en cada estado)</h3>
+            <div class="fila-botones">
+              <button class="btn-accion seleccionado" onclick="cambiarEstado('nuevo', this)">1. Nuevo</button>
+              <button class="btn-accion" onclick="cambiarEstado('listo', this)">2. Listo</button>
+              <button class="btn-accion btn-verde" onclick="cambiarEstado('ejecucion', this)">3. Ejecución</button>
+              <button class="btn-accion btn-ambar" onclick="cambiarEstado('bloqueado', this)">4. Bloqueado</button>
+              <button class="btn-accion btn-rojo" onclick="cambiarEstado('terminado', this)">5. Terminado</button>
+            </div>
+
+            <svg viewBox="0 0 600 225" style="width:100%; background:#0b1222; border-radius:10px; border:1px solid #1e293b;">
+              <rect id="est-nuevo" x="20" y="72" width="95" height="54" rx="10" fill="#1e3a8a" stroke="#fbbf24" stroke-width="3" />
+              <text x="67" y="103" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">NUEVO</text>
+
+              <rect id="est-listo" x="150" y="72" width="95" height="54" rx="10" fill="#16213b" stroke="#334155" stroke-width="2" />
+              <text x="197" y="103" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">LISTO</text>
+
+              <rect id="est-ejecucion" x="285" y="72" width="110" height="54" rx="10" fill="#16213b" stroke="#334155" stroke-width="2" />
+              <text x="340" y="103" text-anchor="middle" fill="#cbd5e1" font-size="11.5" font-weight="700">EJECUCIÓN</text>
+
+              <rect id="est-terminado" x="445" y="72" width="120" height="54" rx="10" fill="#16213b" stroke="#334155" stroke-width="2" />
+              <text x="505" y="103" text-anchor="middle" fill="#cbd5e1" font-size="11.5" font-weight="700">TERMINADO</text>
+
+              <rect id="est-bloqueado" x="218" y="155" width="150" height="48" rx="10" fill="#16213b" stroke="#334155" stroke-width="2" />
+              <text x="293" y="184" text-anchor="middle" fill="#cbd5e1" font-size="11.5" font-weight="700">BLOQUEADO (E/S)</text>
+
+              <path d="M 115 99 L 150 99 M 245 99 L 285 99 M 395 99 L 445 99" stroke="#64748b" stroke-width="2.2" />
+              <path d="M 340 126 L 340 155" stroke="#fbbf24" stroke-width="2.2" />
+              <path d="M 218 179 L 197 179 L 197 126" stroke="#38bdf8" stroke-width="2.2" />
+            </svg>
+          </div>
+          <div class="panel">
+            <h3>Detalle del Estado</h3>
+            <div class="tarjeta-guia resaltada" id="tarjeta-estado-actual">
+              <h4>1. Estado: Nuevo</h4>
+              <p>El programa acaba de abrirse. El sistema operativo crea su ficha PCB y prepara su espacio en memoria.</p>
+            </div>
+            <div class="tarjeta-guia">
+              <h4>Cambio de Contexto</h4>
+              <p>Al cambiar de un proceso a otro en la CPU, el sistema guarda sus datos en el PCB para no perder el avance.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2.4 Interrupciones y Suspensiones -->
+      <div class="contenido-subtab">
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Diferencia entre Interrupción y Suspensión</h3>
+            <div class="fila-botones">
+              <button class="btn-accion seleccionado" onclick="simularPausa('interrupcion', this)">⚡ Interrupción</button>
+              <button class="btn-accion" onclick="simularPausa('suspension', this)">⏸️ Suspensión</button>
+            </div>
+            <div id="caja-pausa-visual" style="background:#0b1222; padding:18px; border-radius:10px; border:1px solid #1e293b; min-height:175px;">
+              <p style="color:#fbbf24; font-weight:700; margin-bottom:8px;">⚡ Interrupción (Pausa rápida de CPU)</p>
+              <p style="font-size:13.5px; color:#e2e8f0; line-height:1.55;">
+                Ocurre cuando llega un aviso urgente (como presionar una tecla, terminar el tiempo de turno o recibir un dato de red).
+                El sistema guarda el avance exacto en el PCB, atiende el aviso en milisegundos y luego retoma el proceso.
+              </p>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Resumen Práctico</h3>
+            <div class="tarjeta-guia">
+              <h4>Interrupción = Corto Plazo</h4>
+              <p>Mantiene el proceso en RAM y responde rápido a eventos de hardware o reloj.</p>
+            </div>
+            <div class="tarjeta-guia resaltada">
+              <h4>Suspensión = Largo Plazo</h4>
+              <p>Saca el proceso temporalmente de RAM al disco para aliviar la saturación del equipo.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2.5 Concurrencia -->
+      <div class="contenido-subtab">
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Simulador de Concurrencia en un Recurso Compartido</h3>
+            <div class="fila-botones">
+              <button class="btn-accion btn-verde seleccionado" onclick="simularConcurrencia('seguro', this)">🔒 Con Semáforo / Mutex</button>
+              <button class="btn-accion btn-rojo" onclick="simularConcurrencia('carrera', this)">⚡ Sin Control (Condición de Carrera)</button>
+            </div>
+
+            <svg viewBox="0 0 600 220" style="width:100%; background:#0b1222; border-radius:10px; border:1px solid #1e293b;">
+              <rect x="45" y="35" width="140" height="54" rx="10" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2" />
+              <text x="115" y="67" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700">Proceso A</text>
+
+              <rect x="45" y="130" width="140" height="54" rx="10" fill="#4c1d95" stroke="#c084fc" stroke-width="2" />
+              <text x="115" y="162" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700">Proceso B</text>
+
+              <path d="M 185 62 L 320 105" stroke="#60a5fa" stroke-width="2.5" class="linea-animada" />
+              <path d="M 185 157 L 320 115" stroke="#c084fc" stroke-width="2.5" class="linea-animada" />
+
+              <rect id="recurso-compartido" x="320" y="70" width="240" height="80" rx="12" fill="#14532d" stroke="#4ade80" stroke-width="2.5" />
+              <text x="440" y="102" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700">Archivo / Dato Compartido</text>
+              <text id="txt-recurso-comp" x="440" y="128" text-anchor="middle" fill="#dcfce7" font-size="11.5" font-weight="700">🔒 PROTEGIDO (Turno A → luego B)</text>
+            </svg>
+          </div>
+          <div class="panel">
+            <h3>¿Qué sucede en la Concurrencia?</h3>
+            <div class="tarjeta-guia resaltada" id="txt-estado-concurrencia">
+              <h4>Con Sincronización (Mutex / Semáforo)</h4>
+              <p>Un candado lógico deja pasar primero al Proceso A; mientras trabaja, B espera en orden y el dato queda intacto.</p>
+            </div>
+            <div class="tarjeta-guia">
+              <h4>Interbloqueo (Deadlock)</h4>
+              <p>Es otro riesgo: pasa cuando A espera un recurso que tiene B, y B espera uno que tiene A, quedando congelados.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PESTAÑA 3: 2.6 Y 2.7 MEMORIA Y MEMORIA VIRTUAL ==================== -->
+    <section class="escena" id="escena-2">
+      <div class="encabezado-escena">
+        <h2>2.6 Administrador de Memoria y 2.7 Memoria Virtual</h2>
+        <span class="etiqueta-bloque">SIMULADOR DE RAM + SWAP EN VIVO</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Simulador de Asignación de RAM y Memoria Virtual</h3>
+          <div class="fila-botones">
+            <button class="btn-accion btn-verde" onclick="cargarAppMemoria()">+ Abrir Aplicación</button>
+            <button class="btn-accion btn-rojo" onclick="liberarAppMemoria()">- Cerrar Aplicación</button>
+          </div>
+
+          <div class="barra-paso">
+            <span class="badge-paso" id="badge-mem">MEMORIA</span>
+            <span id="texto-mem">Presiona "+ Abrir Aplicación" varias veces hasta llenar la RAM y ver cómo entra la Memoria Virtual.</span>
+          </div>
+
+          <div class="contenedor-memorias">
+            <div class="caja-memoria">
+              <h4><span>⚡ Memoria RAM Física</span><span id="lbl-ram-uso" style="color:#4ade80;">1 / 6 bloques</span></h4>
+              <div class="lista-bloques-mem" id="grid-ram"></div>
+            </div>
+            <div class="caja-memoria">
+              <h4><span>💾 Memoria Virtual (Disco)</span><span id="lbl-swap-uso" style="color:#fbbf24;">0 / 4 bloques</span></h4>
+              <div class="lista-bloques-mem" id="grid-swap"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Funciones del Administrador (2.6 y 2.7)</h3>
+          <div class="tarjeta-guia resaltada" onclick="resaltarGuia(this)">
+            <h4>1. Asignar y Liberar (2.6)</h4>
+            <p>Lleva el mapa de qué zonas de RAM están ocupadas y las recupera apenas cierras un programa.</p>
+          </div>
+          <div class="tarjeta-guia" onclick="resaltarGuia(this)">
+            <h4>2. Protección y Reubicación</h4>
+            <p>Impide que una app invada la memoria del Sistema Operativo o de otra aplicación abierta.</p>
+          </div>
+          <div class="tarjeta-guia" onclick="resaltarGuia(this)">
+            <h4>3. Memoria Virtual (2.7)</h4>
+            <p>Usa un espacio del disco como "extensión de emergencia" de la RAM (swap) para que puedas abrir más programas.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PESTAÑA 4: 2.8 PAGINACIÓN Y SEGMENTACIÓN ==================== -->
+    <section class="escena" id="escena-3">
+      <div class="encabezado-escena">
+        <h2>2.8 Paginación y Segmentación</h2>
+        <span class="etiqueta-bloque">ORGANIZACIÓN INTERNA DE LA MEMORIA</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Comparativa Visual Interactiva</h3>
+          <div class="fila-botones">
+            <button class="btn-accion seleccionado" onclick="cambiarEsquemaMemoria('paginacion', this)">Paginación (Bloques Iguales)</button>
+            <button class="btn-accion" onclick="cambiarEsquemaMemoria('segmentacion', this)">Segmentación (Bloques Lógicos)</button>
+            <button class="btn-accion btn-verde" onclick="simularTraduccion28()">▶ Simular Traducción</button>
+          </div>
+
+          <div class="barra-paso">
+            <span class="badge-paso" id="badge-28">ESQUEMA 2.8</span>
+            <span id="texto-28">Presiona "▶ Simular Traducción" para ver cómo el SO encuentra la dirección física real.</span>
+          </div>
+
+          <!-- SVG Paginación -->
+          <svg id="svg-paginacion" viewBox="0 0 640 270" style="width:100%; background:#0b1222; border-radius:10px; border:1px solid #1e293b;">
+            <text x="95" y="30" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="700">Memoria Lógica (Páginas)</text>
+            <rect x="35" y="45" width="120" height="44" rx="6" fill="#16213b" stroke="#38bdf8" />
+            <text x="95" y="72" text-anchor="middle" fill="#e2e8f0" font-size="12">Página 0 (4 KB)</text>
+            <rect id="pag-resaltada" x="35" y="102" width="120" height="44" rx="6" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2" />
+            <text x="95" y="129" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">Página 1 (4 KB)</text>
+            <rect x="35" y="159" width="120" height="44" rx="6" fill="#16213b" stroke="#38bdf8" />
+            <text x="95" y="186" text-anchor="middle" fill="#e2e8f0" font-size="12">Página 2 (4 KB)</text>
+
+            <text x="320" y="30" text-anchor="middle" fill="#c084fc" font-size="12" font-weight="700">Tabla de Páginas</text>
+            <rect id="tab-pag-resaltada" x="245" y="68" width="150" height="115" rx="8" fill="#1e1b4b" stroke="#c084fc" stroke-width="2" />
+            <text x="320" y="96" text-anchor="middle" fill="#cbd5e1" font-size="11.5">Pág 0 → Marco 1</text>
+            <text x="320" y="128" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">Pág 1 → Marco 3</text>
+            <text x="320" y="160" text-anchor="middle" fill="#cbd5e1" font-size="11.5">Pág 2 → Marco 0</text>
+
+            <text x="535" y="30" text-anchor="middle" fill="#4ade80" font-size="12" font-weight="700">RAM Física (Marcos)</text>
+            <rect x="470" y="45" width="130" height="40" rx="6" fill="#16213b" stroke="#334155" />
+            <text x="535" y="70" text-anchor="middle" fill="#94a3b8" font-size="11.5">Marco 0 · Pág 2</text>
+            <rect x="470" y="94" width="130" height="40" rx="6" fill="#16213b" stroke="#334155" />
+            <text x="535" y="119" text-anchor="middle" fill="#94a3b8" font-size="11.5">Marco 1 · Pág 0</text>
+            <rect x="470" y="143" width="130" height="40" rx="6" fill="#0f172a" stroke="#334155" stroke-dasharray="4 3" />
+            <text x="535" y="168" text-anchor="middle" fill="#64748b" font-size="11.5">Marco 2 · Libre</text>
+            <rect id="marco-resaltado" x="470" y="192" width="130" height="40" rx="6" fill="#16213b" stroke="#4ade80" stroke-width="2" />
+            <text x="535" y="217" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">Marco 3 · Pág 1</text>
+
+            <path d="M 155 124 L 245 124" stroke="#fbbf24" stroke-width="2.2" class="linea-animada" />
+            <path d="M 395 124 L 470 212" stroke="#4ade80" stroke-width="2.2" class="linea-animada" />
+          </svg>
+
+          <!-- SVG Segmentación -->
+          <svg id="svg-segmentacion" viewBox="0 0 640 270" style="display:none; width:100%; background:#0b1222; border-radius:10px; border:1px solid #1e293b;">
+            <text x="95" y="30" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="700">Segmentos Lógicos</text>
+            <rect x="35" y="48" width="120" height="58" rx="6" fill="#16213b" stroke="#38bdf8" />
+            <text x="95" y="81" text-anchor="middle" fill="#e2e8f0" font-size="12">Código (12 KB)</text>
+            <rect id="seg-resaltado" x="35" y="118" width="120" height="46" rx="6" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2" />
+            <text x="95" y="145" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">Datos (6 KB)</text>
+            <rect x="35" y="176" width="120" height="36" rx="6" fill="#16213b" stroke="#38bdf8" />
+            <text x="95" y="199" text-anchor="middle" fill="#e2e8f0" font-size="12">Pila (2 KB)</text>
+
+            <text x="320" y="30" text-anchor="middle" fill="#c084fc" font-size="12" font-weight="700">Tabla de Segmentos</text>
+            <rect id="tab-seg-resaltada" x="235" y="68" width="170" height="115" rx="8" fill="#1e1b4b" stroke="#c084fc" stroke-width="2" />
+            <text x="320" y="96" text-anchor="middle" fill="#cbd5e1" font-size="11">Código: Base 100 | Lím 12</text>
+            <text x="320" y="128" text-anchor="middle" fill="#fde68a" font-size="11.5" font-weight="700">Datos: Base 400 | Lím 6</text>
+            <text x="320" y="160" text-anchor="middle" fill="#cbd5e1" font-size="11">Pila: Base 700 | Lím 2</text>
+
+            <text x="535" y="30" text-anchor="middle" fill="#4ade80" font-size="12" font-weight="700">RAM (Tamaño Variable)</text>
+            <rect x="465" y="48" width="140" height="62" rx="6" fill="#16213b" stroke="#334155" />
+            <text x="535" y="83" text-anchor="middle" fill="#94a3b8" font-size="11.5">Base 100 · Código</text>
+            <rect id="ram-seg-resaltado" x="465" y="124" width="140" height="48" rx="6" fill="#16213b" stroke="#4ade80" stroke-width="2" />
+            <text x="535" y="152" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">Base 400 · Datos</text>
+            <rect x="465" y="186" width="140" height="36" rx="6" fill="#16213b" stroke="#334155" />
+            <text x="535" y="208" text-anchor="middle" fill="#94a3b8" font-size="11.5">Base 700 · Pila</text>
+
+            <path d="M 155 141 L 235 128" stroke="#fbbf24" stroke-width="2.2" class="linea-animada" />
+            <path d="M 405 128 L 465 148" stroke="#4ade80" stroke-width="2.2" class="linea-animada" />
+          </svg>
+        </div>
+
+        <div class="panel" id="panel-guia-28">
+          <h3>¿Cómo funciona la Paginación?</h3>
+          <div class="tarjeta-guia resaltada">
+            <h4>Bloques del Mismo Tamaño</h4>
+            <p>Divide el programa en "páginas" iguales y la RAM en "marcos" del mismo tamaño.</p>
+          </div>
+          <div class="tarjeta-guia">
+            <h4>Sin Huecos Desperdiciados</h4>
+            <p>Las páginas pueden guardarse en cualquier marco libre; la Tabla de Páginas recuerda dónde quedó cada una.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>💡 Usa las flechas <b>←</b> y <b>→</b> o los botones superiores · Señala con el puntero cada elemento al explicar</span>
+    <span>Unidad 2 · Administración de Procesos y de Memoria</span>
+  </footer>
+
+  <script src="unidad2_logica.js"></script>
+</body>
+</html>
